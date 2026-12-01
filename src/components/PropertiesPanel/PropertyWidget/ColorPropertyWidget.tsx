@@ -75,16 +75,7 @@ export function ColorPropertyWidget({
           onChange={(event) => {
             const color = parseHexColor(event.target.value);
 
-            // if (alphaValue === undefined) return;
-
-            console.log("ajaj1");
             updateProperty(propertyPath, color);
-            // updateProperty(propertyPath, {
-            //   r: color.r,
-            //   g: color.g,
-            //   b: color.b,
-            //   a: alphaValue,
-            // });
           }}
         />
 

@@ -34,6 +34,12 @@ interface SelectToolActions {
     elementId: string,
     patch: Partial<Element>,
   ) => void;
+
+  updateElements: (
+    layerId: string,
+    changesById: Record<string, Partial<Element>>,
+  ) => void;
+
   setSelectedElements: (ids: string[]) => void;
 }
 
@@ -446,16 +452,28 @@ export class SelectTool implements InteractionTool {
     const { x: worldX, y: worldY } = this.getWorldPosition(e);
 
     const dx = worldX - this.dragStartMouse.x;
-
     const dy = worldY - this.dragStartMouse.y;
 
+    const changesByLayer = new Map<string, Record<string, Partial<Element>>>();
+
     for (const [elementId, start] of this.dragStartPositions) {
-      this.actions.updateElement(start.layerId, elementId, {
+      let changesById = changesByLayer.get(start.layerId);
+
+      if (!changesById) {
+        changesById = {};
+        changesByLayer.set(start.layerId, changesById);
+      }
+
+      changesById[elementId] = {
         position: {
           x: start.x + dx,
           y: start.y + dy,
         },
-      });
+      };
+    }
+
+    for (const [layerId, changesById] of changesByLayer) {
+      this.actions.updateElements(layerId, changesById);
     }
 
     this.refs.rendererRef.current?.requestFrame();

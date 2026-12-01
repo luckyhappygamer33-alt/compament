@@ -60,6 +60,7 @@ const CanvasArea = forwardRef<CanvasAreaHandler>((_, ref) => {
   //store actions
   const addElement = useEditorStore((state) => state.addElement);
   const updateElement = useEditorStore((state) => state.updateElement);
+  const updateElements = useEditorStore((state) => state.updateElements);
   const deleteElement = useEditorStore((state) => state.deleteElement);
   const setSelectedElements = useEditorStore(
     (state) => state.setSelectedElements,
@@ -145,6 +146,7 @@ const CanvasArea = forwardRef<CanvasAreaHandler>((_, ref) => {
       },
       {
         updateElement,
+        updateElements,
         setSelectedElements,
       },
     );

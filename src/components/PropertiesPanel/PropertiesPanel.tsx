@@ -162,14 +162,7 @@ export default function PropertiesPanel({ onBake }: { onBake: () => void }) {
   }
 
   function updateProperty(propertyPath: string[], newValue: unknown) {
-    console.log("Property update:", {
-      propertyPath,
-      newValue,
-      selectedCount: selectedElements.length,
-    });
     if (!activeLayer || selectedElements.length === 0) return;
-
-    console.log("ajaj2");
 
     const changesById: Record<string, Partial<Element>> = {};
 
