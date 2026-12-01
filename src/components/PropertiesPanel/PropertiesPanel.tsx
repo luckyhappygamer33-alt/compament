@@ -13,9 +13,21 @@ function updatePropertyAtPath<T extends object>(
   if (!property) return object;
 
   if (remainingPath.length === 0) {
+    const oldValue = (object as Record<string, unknown>)[property];
+
+    const value =
+      oldValue !== null &&
+      typeof oldValue === "object" &&
+      !Array.isArray(oldValue) &&
+      newValue !== null &&
+      typeof newValue === "object" &&
+      !Array.isArray(newValue)
+        ? { ...oldValue, ...newValue }
+        : newValue;
+
     return {
       ...object,
-      [property]: newValue,
+      [property]: value,
     };
   }
 
@@ -56,7 +68,7 @@ export default function PropertiesPanel({ onBake }: { onBake: () => void }) {
   const setSelectedElements = useEditorStore(
     (state) => state.setSelectedElements,
   );
-  const updateElement = useEditorStore((state) => state.updateElement);
+  const updateElements = useEditorStore((state) => state.updateElements);
 
   const masterPropertiesObject =
     SelectionProperties.buildMasterPropertiesObject(selectedElements);
@@ -150,17 +162,26 @@ export default function PropertiesPanel({ onBake }: { onBake: () => void }) {
   }
 
   function updateProperty(propertyPath: string[], newValue: unknown) {
-    if (!activeLayer) return;
+    console.log("Property update:", {
+      propertyPath,
+      newValue,
+      selectedCount: selectedElements.length,
+    });
+    if (!activeLayer || selectedElements.length === 0) return;
+
+    console.log("ajaj2");
+
+    const changesById: Record<string, Partial<Element>> = {};
 
     for (const element of selectedElements) {
-      const updatedElement = updatePropertyAtPath(
+      changesById[element.id] = updatePropertyAtPath(
         element,
         propertyPath,
         newValue,
       );
-
-      updateElement(activeLayer.id, element.id, updatedElement);
     }
+
+    updateElements(activeLayer.id, changesById);
   }
 
   return (
