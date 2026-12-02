@@ -61,7 +61,7 @@ const CanvasArea = forwardRef<CanvasAreaHandler>((_, ref) => {
   const addElement = useEditorStore((state) => state.addElement);
   const updateElement = useEditorStore((state) => state.updateElement);
   const updateElements = useEditorStore((state) => state.updateElements);
-  const deleteElement = useEditorStore((state) => state.deleteElement);
+  const deleteElements = useEditorStore((state) => state.deleteElements);
   const setSelectedElements = useEditorStore(
     (state) => state.setSelectedElements,
   );
@@ -321,8 +321,10 @@ const CanvasArea = forwardRef<CanvasAreaHandler>((_, ref) => {
   const handleBake = () => {
     if (selectedElementIds.length === 0 || !activeLayerId) return;
 
-    const layer = layers.find((layer) => layer.id === activeLayerId);
+    const renderer = rendererRef.current;
+    if (!renderer) return;
 
+    const layer = layers.find((layer) => layer.id === activeLayerId);
     if (!layer) return;
 
     const elementsToBake = layer.elements.filter((element) =>
@@ -330,11 +332,13 @@ const CanvasArea = forwardRef<CanvasAreaHandler>((_, ref) => {
     );
 
     for (const element of elementsToBake) {
-      rendererRef.current?.bakeElement(activeLayerId, element);
-      deleteElement(activeLayerId, element.id);
+      renderer.bakeElement(activeLayerId, element);
     }
 
-    setSelectedElements([]);
+    deleteElements(
+      activeLayerId,
+      elementsToBake.map((element) => element.id),
+    );
   };
 
   useImperativeHandle(ref, () => ({ handleBake: handleBake }));

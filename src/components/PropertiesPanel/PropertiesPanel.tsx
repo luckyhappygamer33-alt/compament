@@ -64,10 +64,10 @@ export default function PropertiesPanel({ onBake }: { onBake: () => void }) {
     ) ?? [];
 
   //store actions
-  const deleteElement = useEditorStore((state) => state.deleteElement);
-  const setSelectedElements = useEditorStore(
-    (state) => state.setSelectedElements,
-  );
+  const deleteElements = useEditorStore((state) => state.deleteElements);
+  // const setSelectedElements = useEditorStore(
+  //   (state) => state.setSelectedElements,
+  // );
   const updateElements = useEditorStore((state) => state.updateElements);
 
   const masterPropertiesObject =
@@ -205,10 +205,11 @@ export default function PropertiesPanel({ onBake }: { onBake: () => void }) {
                   onClick={() => {
                     if (!activeLayer) return;
 
-                    for (const element of selectedElements) {
-                      deleteElement(activeLayer.id, element.id);
-                    }
-                    setSelectedElements([]);
+                    deleteElements(
+                      activeLayer.id,
+                      selectedElements.map((element) => element.id),
+                    );
+                    // setSelectedElements([]);
                   }}
                 >
                   Delete

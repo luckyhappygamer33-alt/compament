@@ -77,7 +77,7 @@ interface EditorStore {
     changesById: Record<string, Partial<Element>>,
   ) => void;
   deleteElement: (layerId: string, elementId: string) => void;
-  deleteSelectedElements: () => void;
+  deleteElements: (layerId: string, elementIds: string[]) => void;
   setSelectedElements: (ids: string[]) => void;
 }
 
@@ -576,32 +576,36 @@ export const useEditorStore = create<EditorStore>()((set, get) => ({
       };
     }),
 
-  deleteSelectedElements: () =>
+  deleteElements: (layerId, elementIds) =>
     set((state) => {
       const editor = selectActiveEditor(state);
-      if (!editor) return state;
+      if (!editor || elementIds.length === 0) return state;
 
-      const layerId = editor.activeLayerId;
-      const selectedIds = selectActiveSelection(state);
-
-      if (selectedIds.length === 0) return state;
-
-      const selectedSet = new Set(selectedIds);
-
-      const layers = editor.layers.map((layer) =>
-        layer.id === layerId
-          ? {
-              ...layer,
-              elements: layer.elements.filter(
-                (element) => !selectedSet.has(element.id),
-              ),
-            }
-          : layer,
+      const layerIndex = editor.layers.findIndex(
+        (layer) => layer.id === layerId,
       );
+
+      if (layerIndex === -1) return state;
+
+      const layer = editor.layers[layerIndex];
+      const ids = new Set(elementIds);
+
+      const elements = layer.elements.filter((element) => !ids.has(element.id));
+
+      if (elements.length === layer.elements.length) return state;
+
+      const layers = [...editor.layers];
+
+      layers[layerIndex] = {
+        ...layer,
+        elements,
+      };
 
       const selectionsByLayerId = {
         ...editor.selectionsByLayerId,
-        [layerId]: [],
+        [layerId]: (editor.selectionsByLayerId[layerId] ?? []).filter(
+          (id) => !ids.has(id),
+        ),
       };
 
       return {
