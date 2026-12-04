@@ -53,6 +53,7 @@ interface EditorStore {
   //Project
   initProject: (width: number, height: number) => void;
   createEditor: (name: string, width: number, height: number) => string;
+  renameEditor: (id: string, name: string) => void;
   setViewport: (changes: Partial<Viewport>) => void;
   setActiveEditor: (id: string) => void;
   setActiveTool: (tool: Tool) => void;
@@ -140,6 +141,22 @@ export const useEditorStore = create<EditorStore>()((set, get) => ({
 
     return editor.id;
   },
+
+  renameEditor: (id, name) =>
+    set((state) => {
+      const editor = state.editors[id];
+      if (!editor || editor.name === name) return state;
+
+      return {
+        editors: {
+          ...state.editors,
+          [id]: {
+            ...editor,
+            name,
+          },
+        },
+      };
+    }),
 
   setViewport: (changes) =>
     set((state) => {
