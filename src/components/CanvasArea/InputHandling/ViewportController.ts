@@ -1,83 +1,73 @@
-import type { RefObject } from 'react'
-
-interface ViewportControllerRefs {
-    zoomRef: RefObject<number>
-    panRef: RefObject<{ x: number, y: number }>
-}
+import type { Viewport } from "../../../types/schema";
 
 interface ViewportControllerActions {
-    setZoom: (z: number) => void
-    setPan: (
-        p:
-            | { x: number, y: number }
-            | ((prev: { x: number, y: number }) => { x: number, y: number })
-    ) => void
+  getViewport: () => Viewport;
+  setViewport: (changes: Partial<Viewport>) => void;
 }
 
 export class ViewportController {
-    private refs: ViewportControllerRefs
-    private actions: ViewportControllerActions
+  private actions: ViewportControllerActions;
 
-    private isPanning = false
-    private lastMousePos = { x: 0, y: 0 }
+  private isPanning = false;
+  private lastMousePos = { x: 0, y: 0 };
 
-    constructor(
-        refs: ViewportControllerRefs,
-        actions: ViewportControllerActions
-    ) {
-        this.refs = refs
-        this.actions = actions
-    }
+  constructor(actions: ViewportControllerActions) {
+    this.actions = actions;
+  }
 
-    onWheel(e: WheelEvent) {
-        e.preventDefault()
+  onWheel(e: WheelEvent) {
+    e.preventDefault();
 
-        const factor = e.deltaY < 0 ? 1.1 : 0.9
+    const { zoom, pan } = this.actions.getViewport();
 
-        const newZoom = Math.max(
-            0.05,
-            Math.min(50, this.refs.zoomRef.current * factor)
-        )
+    const factor = e.deltaY < 0 ? 1.1 : 0.9;
 
-        const worldX = (e.offsetX - this.refs.panRef.current.x) / this.refs.zoomRef.current
-        const worldY = (e.offsetY - this.refs.panRef.current.y) / this.refs.zoomRef.current
+    const newZoom = Math.max(0.05, Math.min(50, zoom * factor));
 
-        this.actions.setZoom(newZoom)
+    const worldX = (e.offsetX - pan.x) / zoom;
+    const worldY = (e.offsetY - pan.y) / zoom;
 
-        this.actions.setPan({
-            x: e.offsetX - worldX * newZoom,
-            y: e.offsetY - worldY * newZoom
-        })
-    }
+    this.actions.setViewport({
+      zoom: newZoom,
+      pan: {
+        x: e.offsetX - worldX * newZoom,
+        y: e.offsetY - worldY * newZoom,
+      },
+    });
+  }
 
-    onMouseDown(e: MouseEvent) {
-        e.preventDefault()
-        this.isPanning = true
+  onMouseDown(e: MouseEvent) {
+    e.preventDefault();
+    this.isPanning = true;
 
-        this.lastMousePos = {
-            x: e.clientX,
-            y: e.clientY
-        }
-    }
+    this.lastMousePos = {
+      x: e.clientX,
+      y: e.clientY,
+    };
+  }
 
-    onMouseMove(e: MouseEvent) {
-        if (!this.isPanning) return
+  onMouseMove(e: MouseEvent) {
+    if (!this.isPanning) return;
 
-        const dx = e.clientX - this.lastMousePos.x
-        const dy = e.clientY - this.lastMousePos.y
+    const { pan } = this.actions.getViewport();
 
-        this.lastMousePos = {
-            x: e.clientX,
-            y: e.clientY
-        }
+    const dx = e.clientX - this.lastMousePos.x;
+    const dy = e.clientY - this.lastMousePos.y;
 
-        this.actions.setPan(prev => ({
-            x: prev.x + dx,
-            y: prev.y + dy
-        }))
-    }
+    this.lastMousePos = {
+      x: e.clientX,
+      y: e.clientY,
+    };
 
-    onMouseUp() {
-        this.isPanning = false
-    }
+    this.actions.setViewport({
+      pan: {
+        x: pan.x + dx,
+        y: pan.y + dy,
+      },
+    });
+  }
+
+  onMouseUp() {
+    this.isPanning = false;
+  }
 }

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Layer, Element, Editor, Tool } from "../types/schema";
+import type { Layer, Element, Editor, Tool, Viewport } from "../types/schema";
 import {
   createBuffer,
   deleteBuffer,
@@ -53,6 +53,7 @@ interface EditorStore {
   //Project
   initProject: (width: number, height: number) => void;
   createEditor: (name: string, width: number, height: number) => string;
+  setViewport: (changes: Partial<Viewport>) => void;
   setActiveEditor: (id: string) => void;
   setActiveTool: (tool: Tool) => void;
   //Layers
@@ -114,6 +115,11 @@ export const useEditorStore = create<EditorStore>()((set, get) => ({
       id: uid(),
       name,
       artboardSize: { width, height },
+      viewport: {
+        zoom: 1,
+        pan: { x: 0, y: 0 },
+      },
+      viewportInitialized: false,
       layers: [firstLayer],
       activeLayerId: firstLayer.id,
       selectionsByLayerId: {
@@ -134,6 +140,26 @@ export const useEditorStore = create<EditorStore>()((set, get) => ({
 
     return editor.id;
   },
+
+  setViewport: (changes) =>
+    set((state) => {
+      const editor = selectActiveEditor(state);
+      if (!editor) return state;
+
+      return {
+        editors: {
+          ...state.editors,
+          [editor.id]: {
+            ...editor,
+            viewport: {
+              ...editor.viewport,
+              ...changes,
+            },
+            viewportInitialized: true,
+          },
+        },
+      };
+    }),
 
   setActiveEditor: (id) =>
     set((state) => {

@@ -84,10 +84,17 @@ export type Tool =
   | "brush"
   | "rectangleSelect";
 
+export interface Viewport {
+  zoom: number;
+  pan: Vector2;
+}
+
 export interface Editor {
   id: ID;
   name: string;
   artboardSize: Size;
+  viewport: Viewport;
+  viewportInitialized: boolean;
   layers: Layer[];
   activeLayerId: ID;
   selectionsByLayerId: Record<ID, ID[]>;

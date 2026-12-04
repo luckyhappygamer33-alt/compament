@@ -8,7 +8,7 @@ import {
   useImperativeHandle,
 } from "react";
 import { useEditorStore, selectActiveEditor } from "../../store/editorStore";
-import { type Layer } from "../../types/schema";
+import { type Layer, type Viewport } from "../../types/schema";
 import Breadcrumb from "../Breadcrumb/Breadcrumb";
 import { type HandleName } from "./CanvasTypes";
 
@@ -32,6 +32,10 @@ import { ImageTool } from "./Tools/ImageTool";
 
 const EMPTY_LAYERS: readonly Layer[] = [];
 const EMPTY_SELECTION: readonly string[] = [];
+const DEFAULT_VIEWPORT: Viewport = {
+  zoom: 1,
+  pan: { x: 0, y: 0 },
+};
 
 export interface CanvasAreaHandler {
   handleBake: () => void;
@@ -48,6 +52,8 @@ const CanvasArea = forwardRef<CanvasAreaHandler>((_, ref) => {
 
   //editor data
   const activeEditor = useEditorStore(selectActiveEditor);
+  const editorId = activeEditor?.id;
+  const viewportInitialized = activeEditor?.viewportInitialized;
   const artboardSize = activeEditor?.artboardSize ?? null;
   const layers = activeEditor?.layers ?? EMPTY_LAYERS;
   const activeLayerId = activeEditor?.activeLayerId ?? null;
@@ -65,10 +71,16 @@ const CanvasArea = forwardRef<CanvasAreaHandler>((_, ref) => {
   const setSelectedElements = useEditorStore(
     (state) => state.setSelectedElements,
   );
+  const setViewport = useEditorStore((state) => state.setViewport);
 
-  const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
-  const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
+  const viewport = activeEditor?.viewport ?? DEFAULT_VIEWPORT;
+  const zoom = viewport.zoom;
+  const pan = viewport.pan;
+
+  const [canvasSize, setCanvasSize] = useState({
+    width: 0,
+    height: 0,
+  });
 
   //stale closure solution for React - owned values
   const artboardSizeRef = useRef(artboardSize);
@@ -213,19 +225,10 @@ const CanvasArea = forwardRef<CanvasAreaHandler>((_, ref) => {
 
     handlerRef.current = new InputHandler(
       {
-        zoomRef,
-        panRef,
-        layersRef,
-        activeToolRef,
-        activeLayerIdRef,
-        rendererRef,
-        hoveredHandleRef, // shared ref — InputHandler writes, renderer reads
-      },
-      {
-        setZoom,
-        setPan,
-        updateElement,
-        addElement,
+        getViewport: () =>
+          selectActiveEditor(useEditorStore.getState())?.viewport ??
+          DEFAULT_VIEWPORT,
+        setViewport,
       },
       elementTool,
       interactionTool,
@@ -256,10 +259,13 @@ const CanvasArea = forwardRef<CanvasAreaHandler>((_, ref) => {
   //fit artboard to viewport on project init
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !artboardSize) return;
+
+    if (!canvas || !artboardSize || !editorId) return;
+    if (viewportInitialized) return;
 
     canvas.width = canvas.offsetWidth;
     canvas.height = canvas.offsetHeight;
+
     setCanvasSize({ width: canvas.offsetWidth, height: canvas.offsetHeight });
 
     const padding = 40;
@@ -267,12 +273,14 @@ const CanvasArea = forwardRef<CanvasAreaHandler>((_, ref) => {
     const scaleY = (canvas.height - padding * 2) / artboardSize.height;
     const initialZoom = Math.min(scaleX, scaleY);
 
-    setZoom(initialZoom);
-    setPan({
-      x: (canvas.width - artboardSize.width * initialZoom) / 2,
-      y: (canvas.height - artboardSize.height * initialZoom) / 2,
+    setViewport({
+      zoom: initialZoom,
+      pan: {
+        x: (canvas.width - artboardSize.width * initialZoom) / 2,
+        y: (canvas.height - artboardSize.height * initialZoom) / 2,
+      },
     });
-  }, [artboardSize]);
+  }, [editorId, viewportInitialized, artboardSize, setViewport]);
 
   // Request a redraw whenever visible state changes.
   // No invalidation call here — the renderer detects internally whether the
@@ -311,10 +319,12 @@ const CanvasArea = forwardRef<CanvasAreaHandler>((_, ref) => {
       (canvas.width - padding * 2) / artboardSize.width,
       (canvas.height - padding * 2) / artboardSize.height,
     );
-    setZoom(fit);
-    setPan({
-      x: (canvas.width - artboardSize.width * fit) / 2,
-      y: (canvas.height - artboardSize.height * fit) / 2,
+    setViewport({
+      zoom: fit,
+      pan: {
+        x: (canvas.width - artboardSize.width * fit) / 2,
+        y: (canvas.height - artboardSize.height * fit) / 2,
+      },
     });
   };
 

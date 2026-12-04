@@ -1,38 +1,13 @@
-import type { RefObject } from "react";
-
-import type { Layer, Element } from "../../../types/schema";
-import { type HandleName } from "../CanvasTypes";
-import { Renderer } from "../Render/Renderer";
-
+import type { Viewport } from "../../../types/schema";
 import { ViewportController } from "./ViewportController";
 
 import type { ElementTool } from "../Tools/ElementTool";
 import type { InteractionTool } from "../Tools/InteractionTool";
 import type { DrawingTool } from "../Tools/DrawingTool";
 
-interface InputRefs {
-  zoomRef: RefObject<number>;
-  panRef: RefObject<{ x: number; y: number }>;
-  layersRef: RefObject<readonly Layer[]>;
-  activeToolRef: RefObject<string>;
-  activeLayerIdRef: RefObject<string | null>;
-  rendererRef: RefObject<Renderer | null>;
-  hoveredHandleRef: RefObject<HandleName | null>; // shared with renderer so it reads the live value
-}
-
 interface InputActions {
-  setZoom: (z: number) => void;
-  setPan: (
-    p:
-      | { x: number; y: number }
-      | ((prev: { x: number; y: number }) => { x: number; y: number }),
-  ) => void;
-  updateElement: (
-    layerId: string,
-    elementId: string,
-    patch: Partial<Element>,
-  ) => void;
-  addElement: (layerId: string, element: Element) => void;
+  getViewport: () => Viewport;
+  setViewport: (changes: Partial<Viewport>) => void;
 }
 
 export class InputHandler {
@@ -43,13 +18,12 @@ export class InputHandler {
   private drawingTool: DrawingTool;
 
   constructor(
-    refs: InputRefs,
     actions: InputActions,
     elementTool: ElementTool,
     interactionTool: InteractionTool,
     drawingTool: DrawingTool,
   ) {
-    this.viewportController = new ViewportController(refs, actions);
+    this.viewportController = new ViewportController(actions);
 
     this.elementTool = elementTool;
     this.interactionTool = interactionTool;
