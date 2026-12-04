@@ -54,6 +54,7 @@ interface EditorStore {
   initProject: (width: number, height: number) => void;
   createEditor: (name: string, width: number, height: number) => string;
   renameEditor: (id: string, name: string) => void;
+  closeEditor: (id: string) => void;
   setViewport: (changes: Partial<Viewport>) => void;
   setActiveEditor: (id: string) => void;
   setActiveTool: (tool: Tool) => void;
@@ -155,6 +156,34 @@ export const useEditorStore = create<EditorStore>()((set, get) => ({
             name,
           },
         },
+      };
+    }),
+
+  closeEditor: (id) =>
+    set((state) => {
+      const editor = state.editors[id];
+      if (!editor) return state;
+
+      const editorIds = Object.keys(state.editors);
+      if (editorIds.length <= 1) return state;
+
+      for (const layer of editor.layers) {
+        deleteBuffer(layer.id);
+      }
+
+      const index = editorIds.indexOf(id);
+
+      const editors = { ...state.editors };
+      delete editors[id];
+
+      const activeEditorId =
+        state.activeEditorId === id
+          ? (editorIds[index + 1] ?? editorIds[index - 1])
+          : state.activeEditorId;
+
+      return {
+        editors,
+        activeEditorId,
       };
     }),
 

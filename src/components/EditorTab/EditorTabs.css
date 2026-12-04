@@ -15,3 +15,13 @@
   border-bottom: 2px solid #777;
   font-weight: 700;
 }
+
+.editor-tab {
+  display: flex;
+  align-items: center;
+}
+
+.editor-tab-close {
+  cursor: pointer;
+  padding: 4px 8px;
+}

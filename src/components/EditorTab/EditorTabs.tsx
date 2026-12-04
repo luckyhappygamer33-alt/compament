@@ -11,6 +11,7 @@ export function EditorTabs() {
 
   const createEditor = useEditorStore((state) => state.createEditor);
   const renameEditor = useEditorStore((state) => state.renameEditor);
+  const closeEditor = useEditorStore((state) => state.closeEditor);
   const setActiveEditor = useEditorStore((state) => state.setActiveEditor);
 
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -45,37 +46,50 @@ export function EditorTabs() {
 
   return (
     <div className="editor-tabs">
-      {Object.values(editors).map((editor) =>
-        editingId === editor.id ? (
-          <input
-            key={editor.id}
-            autoFocus
-            aria-label={`Rename ${editor.name}`}
-            value={draftName}
-            onChange={(e) => setDraftName(e.target.value)}
-            onBlur={() => finishRenaming(editor.id)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.currentTarget.blur();
-              }
+      {Object.values(editors).map((editor) => (
+        <div className="editor-tab" key={editor.id}>
+          {editingId === editor.id ? (
+            <input
+              key={editor.id}
+              autoFocus
+              aria-label={`Rename ${editor.name}`}
+              value={draftName}
+              onChange={(e) => setDraftName(e.target.value)}
+              onBlur={() => finishRenaming(editor.id)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.currentTarget.blur();
+                }
 
-              if (e.key === "Escape") {
-                setEditingId(null);
-              }
-            }}
-          />
-        ) : (
-          <button
-            key={editor.id}
-            type="button"
-            aria-pressed={editor.id === activeEditorId}
-            onClick={() => setActiveEditor(editor.id)}
-            onDoubleClick={() => startRenaming(editor.id, editor.name)}
-          >
-            {editor.name}
-          </button>
-        ),
-      )}
+                if (e.key === "Escape") {
+                  setEditingId(null);
+                }
+              }}
+            />
+          ) : (
+            <button
+              key={editor.id}
+              type="button"
+              aria-pressed={editor.id === activeEditorId}
+              onClick={() => setActiveEditor(editor.id)}
+              onDoubleClick={() => startRenaming(editor.id, editor.name)}
+            >
+              {editor.name}
+            </button>
+          )}
+          {Object.keys(editors).length > 1 && (
+            <button
+              type="button"
+              className="editor-tab-close"
+              aria-label={`Close ${editor.name}`}
+              title="Close button"
+              onClick={() => closeEditor(editor.id)}
+            >
+              ×
+            </button>
+          )}
+        </div>
+      ))}
 
       <button type="button" onClick={handleCreateEditor}>
         + New Editor
