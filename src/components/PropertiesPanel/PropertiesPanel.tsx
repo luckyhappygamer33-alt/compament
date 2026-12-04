@@ -3,6 +3,7 @@ import { useEditorStore, selectActiveEditor } from "../../store/editorStore";
 import * as SelectionProperties from "./SelectionProperties";
 import * as PropertyInput from "./PropertyInput";
 import * as PropertyWidget from "./PropertyWidget";
+import { type Element } from "../../types/schema";
 
 function updatePropertyAtPath<T extends object>(
   object: T,
@@ -167,14 +168,25 @@ export default function PropertiesPanel({ onBake }: { onBake: () => void }) {
     const changesById: Record<string, Partial<Element>> = {};
 
     for (const element of selectedElements) {
-      changesById[element.id] = updatePropertyAtPath(
+      const updatedElement = updatePropertyAtPath(
         element,
         propertyPath,
         newValue,
       );
-    }
 
-    updateElements(activeLayer.id, changesById);
+      const widthDifference = updatedElement.size.width - element.size.width;
+      const heightDifference = updatedElement.size.height - element.size.height;
+
+      changesById[element.id] = {
+        ...updatedElement,
+        position: {
+          x: updatedElement.position.x - widthDifference / 2,
+          y: updatedElement.position.y - heightDifference / 2,
+        },
+      };
+
+      updateElements(activeLayer.id, changesById);
+    }
   }
 
   return (
