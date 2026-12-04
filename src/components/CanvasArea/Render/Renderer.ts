@@ -99,8 +99,6 @@ export class Renderer {
     zoom: number,
     selectionRenderer: SelectionRenderer,
   ) {
-    const below = this.composite.getBelow();
-    const above = this.composite.getAbove();
     const activeLayer = layers.find((l) => l.id === activeLayerId);
 
     // Only rebuild composite when something in the background actually changed.
@@ -112,6 +110,9 @@ export class Renderer {
         this.drawLayer,
       );
     }
+
+    const below = this.composite.getBelow();
+    const above = this.composite.getAbove();
 
     // 1. layers below active
     if (below) ctx.drawImage(below, 0, 0);
