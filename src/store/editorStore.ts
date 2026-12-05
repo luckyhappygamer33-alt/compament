@@ -61,10 +61,10 @@ interface EditorStore {
   //Layers
   addLayer: () => void;
   moveLayer: (id: string, direction: "up" | "down") => void;
+  renameLayer: (id: string, name: string) => void;
   deleteLayer: (id: string) => void;
   mergeLayer: (id: string) => void;
   setActiveLayer: (id: string) => void;
-  renameLayer: (id: string, name: string) => void;
   toggleLayerVisibility: (id: string) => void;
   toggleLayerLock: (id: string) => void;
 
@@ -279,6 +279,34 @@ export const useEditorStore = create<EditorStore>()((set, get) => ({
       };
     }),
 
+  renameLayer: (id, name) =>
+    set((state) => {
+      const editor = selectActiveEditor(state);
+      if (!editor) return state;
+
+      const layerIndex = editor.layers.findIndex((layer) => layer.id === id);
+      if (layerIndex === -1) return state;
+
+      const trimmedName = name.trim();
+      if (!trimmedName) return state;
+
+      const layer = editor.layers[layerIndex];
+      if (layer.name === trimmedName) return state;
+
+      const layers = [...editor.layers];
+      layers[layerIndex] = { ...layer, name: trimmedName };
+
+      return {
+        editors: {
+          ...state.editors,
+          [editor.id]: {
+            ...editor,
+            layers,
+          },
+        },
+      };
+    }),
+
   // Delete a layer by ID.
   // INVARIANT: if only root layer exists, do nothing — the root layer cannot be deleted.
   // After deletion, the first remaining layer becomes active.
@@ -388,30 +416,6 @@ export const useEditorStore = create<EditorStore>()((set, get) => ({
           [editor.id]: {
             ...editor,
             activeLayerId: id,
-          },
-        },
-      };
-    }),
-
-  // Rename a layer in place
-  renameLayer: (id, name) =>
-    set((state) => {
-      const editor = selectActiveEditor(state);
-      if (!editor) return state;
-
-      const target = editor.layers.find((layer) => layer.id === id);
-      if (!target || target.name === name) return state;
-
-      const layers = editor.layers.map((layer) =>
-        layer.id === id ? { ...layer, name } : layer,
-      );
-
-      return {
-        editors: {
-          ...state.editors,
-          [editor.id]: {
-            ...editor,
-            layers,
           },
         },
       };

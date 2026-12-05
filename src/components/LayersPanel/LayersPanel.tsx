@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import {
   ChevronUp,
   ChevronDown,
@@ -21,6 +23,7 @@ export default function LayersPanel() {
   //store actions
   const addLayer = useEditorStore((state) => state.addLayer);
   const moveLayer = useEditorStore((state) => state.moveLayer);
+  const renameLayer = useEditorStore((state) => state.renameLayer);
   const deleteLayer = useEditorStore((state) => state.deleteLayer);
   const setActiveLayer = useEditorStore((state) => state.setActiveLayer);
   const mergeLayer = useEditorStore((state) => state.mergeLayer);
@@ -28,6 +31,22 @@ export default function LayersPanel() {
     (state) => state.toggleLayerVisibility,
   );
   const toggleLayerLock = useEditorStore((state) => state.toggleLayerLock);
+
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [draftName, setDraftName] = useState("");
+
+  const startRenaming = (id: string, name: string) => {
+    setEditingId(id);
+    setDraftName(name);
+  };
+
+  const finishRenaming = (id: string) => {
+    const name = draftName.trim();
+
+    if (name) renameLayer(id, name);
+
+    setEditingId(null);
+  };
 
   return (
     <div className="layers-panel">
@@ -48,7 +67,39 @@ export default function LayersPanel() {
           <div className="layer-preview" />
 
           <div className="layer-info">
-            <span className="layer-name">{layer.name}</span>
+            {editingId === layer.id ? (
+              <input
+                autoFocus
+                className="layer-name-input"
+                aria-label={`Rename ${layer.name}`}
+                value={draftName}
+                onChange={(e) => setDraftName(e.target.value)}
+                onClick={(e) => e.stopPropagation()}
+                onDoubleClick={(e) => e.stopPropagation}
+                onBlur={() => finishRenaming(layer.id)}
+                onKeyDown={(e) => {
+                  e.stopPropagation();
+
+                  if (e.key === "Enter") {
+                    e.currentTarget.blur();
+                  }
+
+                  if (e.key === "Escape") {
+                    setEditingId(null);
+                  }
+                }}
+              />
+            ) : (
+              <span
+                className="layer-name"
+                onDoubleClick={(e) => {
+                  e.stopPropagation();
+                  startRenaming(layer.id, layer.name);
+                }}
+              >
+                {layer.name}
+              </span>
+            )}
 
             <div className="layer-btn-group">
               <button
