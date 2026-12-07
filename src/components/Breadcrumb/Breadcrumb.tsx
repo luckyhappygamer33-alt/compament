@@ -1,4 +1,4 @@
-import { ChevronRight, Layers3 } from "lucide-react";
+import { Layers3 } from "lucide-react";
 import { selectActiveEditor, useEditorStore } from "../../store/editorStore";
 import "./Breadcrumb.css";
 
@@ -13,7 +13,6 @@ export default function Breadcrumb() {
       <span className="breadcrumb-item">
         <span className="breadcrumb-label">Compament</span>
       </span>
-      <ChevronRight className="breadcrumb-chevron" size={13} aria-hidden="true" />
       <span className="breadcrumb-item">
         <span className={`breadcrumb-label${layer ? "" : " active"}`}>
           {editor.name}
@@ -21,7 +20,6 @@ export default function Breadcrumb() {
       </span>
       {layer && (
         <>
-          <ChevronRight className="breadcrumb-chevron" size={13} aria-hidden="true" />
           <span className="breadcrumb-item">
             <Layers3 size={12} aria-hidden="true" />
             <span className="breadcrumb-label active">{layer.name}</span>

@@ -74,16 +74,6 @@
   position: absolute;
   flex-direction: column;
   inset: 0;
-  background: #0f0f18;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.app .canvas-viewport {
-  position: relative;
-  flex: 1 1 auto;
   background-image:
     radial-gradient(
       circle at center,
@@ -99,6 +89,16 @@
     20px 20px,
     100% 100%;
   background-color: #11111c;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app .canvas-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  background: transparent;
   overflow: hidden;
 }
 
@@ -165,15 +165,16 @@
   position: relative;
   flex: 0 0 42px;
   z-index: 12;
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(170, 179, 153, 0.12);
-  background: var(--color-bg-breadcrumb);
+  box-shadow: none;
+  background: transparent;
   height: 42px;
 }
+
 .app .breadcrumb {
   display: flex;
   align-items: center;
   gap: 7px;
+  box-shadow: none;
   background: transparent;
   padding: 0 20px;
   height: 100%;
@@ -186,11 +187,6 @@
   gap: 6px;
   min-width: 0;
   color: #778676;
-}
-.app .breadcrumb-chevron,
-.app .breadcrumb-sep {
-  flex: none;
-  color: #6b716d;
 }
 .app .breadcrumb-label {
   display: block;
@@ -253,7 +249,7 @@
   background: var(--color-bg-breadcrumb);
 }
 
-/* Root: flat left edge, no left border */
+/* Root: flat left edge with visible border */
 .app .breadcrumb-item:first-child {
   padding-left: 10px;
 }
@@ -262,15 +258,11 @@
 .app .breadcrumb-item:first-child::after {
   clip-path: polygon(
     0 0,
-    calc(100% - 10px) 0,
+    calc(100% - 6px) 0,
     100% 50%,
-    calc(100% - 10px) 100%,
+    calc(100% - 6px) 100%,
     0 100%
   );
-}
-
-.app .breadcrumb-item:first-child::after {
-  left: 0;
 }
 
 /* Keep text and icons above the shapes */
