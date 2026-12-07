@@ -1,0 +1,44 @@
+.overflow-label {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.overflow-label-clip {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.overflow-label-text {
+  display: block;
+  transform: translateX(0);
+  width: max-content;
+  white-space: nowrap;
+}
+
+.overflow-label.overflowing:hover .overflow-label-text {
+  animation: overflow-label-scroll 5.5s ease-in-out infinite;
+}
+
+@keyframes overflow-label-scroll {
+  0%,
+  15%,
+  85%,
+  100% {
+    transform: translateX(0);
+  }
+
+  45%,
+  60% {
+    transform: translateX(var(--overflow-offset));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overflow-label.overflowing:hover .overflow-label-text {
+    animation: none;
+  }
+}

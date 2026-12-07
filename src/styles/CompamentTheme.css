@@ -377,9 +377,7 @@
   font-size: 11px;
 }
 .app .properties-panel .property-row input,
-.app .properties-panel .property-row select,
-.app .properties-panel .layer-name-input,
-.app .layers-panel .layer-name-input {
+.app .properties-panel .property-row select {
   transition:
     border-color 0.12s,
     background 0.12s,
@@ -397,8 +395,7 @@
   font-variant-numeric: tabular-nums;
 }
 .app .properties-panel .property-row input:focus,
-.app .properties-panel .property-row select:focus,
-.app .layers-panel .layer-name-input:focus {
+.app .properties-panel .property-row select:focus {
   box-shadow: 0 0 0 3px rgba(174, 205, 62, 0.13);
   border-color: #aecd3e;
 }
@@ -520,6 +517,33 @@
   font-size: 11px;
   line-height: 1.35;
 }
+
+.app .layers-panel .layer-name-input {
+  box-sizing: border-box;
+  outline: none;
+  box-shadow: none;
+  border: none;
+  border-radius: 0;
+  background: rgba(183, 199, 144, 0.06);
+
+  padding: 0 2px;
+  width: 100%;
+  min-width: 0;
+  height: 18px;
+
+  color: #d3ddc8;
+  font-weight: 560;
+  font-size: 11px;
+  line-height: 1.35;
+  font-family: inherit;
+}
+
+.app .layers-panel .layer-name-input:focus {
+  outline: none;
+  box-shadow: none;
+  border: none;
+}
+
 .app .layers-panel .layer-btn-group {
   justify-content: flex-start;
   gap: 2px;

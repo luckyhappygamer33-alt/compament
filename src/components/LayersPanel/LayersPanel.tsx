@@ -12,6 +12,8 @@ import {
   LayerArrowDown,
 } from "lucide-react";
 import { useEditorStore, selectActiveEditor } from "../../store/editorStore";
+import OverflowLabel from "../OverflowLabel/OverflowLabel";
+
 import "./LayersPanel.css";
 
 export default function LayersPanel() {
@@ -97,7 +99,7 @@ export default function LayersPanel() {
                   startRenaming(layer.id, layer.name);
                 }}
               >
-                {layer.name}
+                <OverflowLabel text={layer.name} className="layer-name" />
               </span>
             )}
 

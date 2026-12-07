@@ -1,42 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import { selectActiveEditor, useEditorStore } from "../../store/editorStore";
+import OverflowLabel from "../OverflowLabel/OverflowLabel";
+
 import "./EditorTabs.css";
-
-function EditorTabLabel({ name }: { name: string }) {
-  const clipRef = useRef<HTMLSpanElement>(null);
-  const textRef = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const clip = clipRef.current;
-    const text = textRef.current;
-    if (!clip || !text) return;
-
-    const updateOverflow = () => {
-      const overflow = Math.max(0, text.scrollWidth - clip.clientWidth);
-
-      clip.style.setProperty("--name-offset", `${-overflow}px`);
-
-      clip.classList.toggle("overflowing", overflow > 1);
-    };
-
-    const observer = new ResizeObserver(updateOverflow);
-    observer.observe(clip);
-    observer.observe(text);
-
-    updateOverflow();
-
-    return () => observer.disconnect();
-  }, [name]);
-
-  return (
-    <span className="editor-tab-label-clip" ref={clipRef}>
-      <span className="editor-tab-label-text" ref={textRef}>
-        {name}
-      </span>
-    </span>
-  );
-}
 
 export function EditorTabs() {
   const editors = useEditorStore((state) => state.editors);
@@ -118,7 +85,7 @@ export function EditorTabs() {
                 onClick={() => setActiveEditor(editor.id)}
                 onDoubleClick={() => startRenaming(editor.id, editor.name)}
               >
-                <EditorTabLabel name={editor.name} />
+                <OverflowLabel text={editor.name} />
               </button>
             )}
           </div>
