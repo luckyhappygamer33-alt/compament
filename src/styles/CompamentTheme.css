@@ -555,10 +555,10 @@
 
 .app .zoom-indicator {
   position: absolute;
-  right: auto;
+  right: calc(320px + 28px);
   bottom: 17px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: auto;
+  transform: none;
   backdrop-filter: blur(12px);
   border: 1px solid rgba(183, 199, 144, 0.23);
   border-radius: 7px;
