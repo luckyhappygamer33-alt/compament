@@ -80,7 +80,14 @@ export function EditorTabs() {
   };
 
   return (
-    <div className="editor-tabs">
+    <div
+      className="editor-tabs"
+      onWheel={(e) => {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.currentTarget.scrollLeft += e.deltaY;
+        }
+      }}
+    >
       {Object.values(editors).map((editor) => (
         <div
           key={editor.id}

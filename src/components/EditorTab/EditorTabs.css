@@ -5,6 +5,15 @@
   border-bottom: 1px solid #41483f;
 
   padding: 6px 12px 0;
+
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-color: #41483f transparent;
+
+  scrollbar-width: thin;
 }
 
 /* Tab container */
@@ -177,6 +186,7 @@
 
 /* New editor */
 .editor-tabs > button {
+  flex-shrink: 0;
   cursor: pointer;
   margin-bottom: 4px;
   margin-left: 12px;
