@@ -1,138 +1,210 @@
 import type { HandleName, Handle } from "../CanvasTypes";
-import { degToRad, getHandlePositions, getRotateHandlePosition } from "../CanvasHelpers";
+import {
+  degToRad,
+  getHandlePositions,
+  getRotateHandlePosition,
+} from "../CanvasHelpers";
 
 interface Bounds {
-    x: number
-    y: number
-    width: number
-    height: number
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 
 interface SelectionDrawOptions {
-    style: 'solid' | 'dashed'
-    color: string
-    lineWidth: number
-    fill?: string
-    padding?: number
-    rotation?: number
-    handles?: boolean
-    rotateHandle?: boolean
-    hoveredHandle?: HandleName | null
+  style: "solid" | "dashed";
+  color: string;
+  lineWidth: number;
+  fill?: string;
+  padding?: number;
+  rotation?: number;
+  handles?: boolean;
+  rotateHandle?: boolean;
+  hoveredHandle?: HandleName | null;
 }
 
-const HANDLE_SIZE = 8
-const HANDLE_HOVER_SCALE = 1.5
+const SELECTION_COLOR = "#B5CF65";
+const SELECTION_HALO = "#10151B";
+const HANDLE_FILL = "#E2ECC1";
+const HANDLE_BORDER = "#222B24";
+
+const HANDLE_SIZE = 8;
+const HANDLE_HOVER_SCALE = 1.5;
 
 export class SelectionRenderer {
+  private drawHandles(
+    ctx: CanvasRenderingContext2D,
+    element: {
+      position: { x: number; y: number };
+      size: { width: number; height: number };
+      rotation: number;
+    },
+    padding: number,
+    zoom: number,
+    hoveredHandle: HandleName | null,
+  ): Handle[] {
+    const handles = getHandlePositions(element, padding);
+    const handleSize = HANDLE_SIZE / zoom;
 
-    private drawHandles(
-        ctx: CanvasRenderingContext2D,
-        element: { position: { x: number; y: number }; size: { width: number; height: number }; rotation: number },
-        padding: number,
-        zoom: number,
-        hoveredHandle: HandleName | null
-    ): Handle[] {
-        const handles = getHandlePositions(element, padding)
-        const handleSize = HANDLE_SIZE / zoom
+    for (const handle of handles) {
+      const isHovered = hoveredHandle === handle.name;
+      const finalHandleSize = isHovered
+        ? handleSize * HANDLE_HOVER_SCALE
+        : handleSize;
 
-        for (const handle of handles) {
-            const isHovered = hoveredHandle === handle.name
-            const finalHandleSize = isHovered ? handleSize * HANDLE_HOVER_SCALE : handleSize
-            ctx.fillStyle = isHovered ? '#4a90d9' : '#ffffff'
-            ctx.strokeStyle = '#4a90d9'
-            ctx.lineWidth = 1.5 / zoom //used later in ctx.stroke
-            ctx.beginPath()
-            ctx.rect(handle.x - finalHandleSize / 2, handle.y - finalHandleSize / 2, finalHandleSize, finalHandleSize)
-            ctx.fill()
-            ctx.stroke()
-        }
+      ctx.beginPath();
+      ctx.roundRect(
+        handle.x - finalHandleSize / 2,
+        handle.y - finalHandleSize / 2,
+        finalHandleSize,
+        finalHandleSize,
+        1.5 / zoom,
+      );
 
-        return handles
+      ctx.fillStyle = isHovered ? SELECTION_COLOR : HANDLE_FILL;
+      ctx.strokeStyle = HANDLE_BORDER;
+      ctx.lineWidth = 1.5 / zoom;
+
+      ctx.fill();
+      ctx.stroke();
     }
 
-    private drawRotateHandle(
-        ctx: CanvasRenderingContext2D,
-        element: { position: { x: number; y: number }; size: { width: number; height: number }; rotation: number },
-        padding: number,
-        zoom: number,
-        hoveredHandle: HandleName | null,
-        nHandle: Handle
-    ) {
-        const rotateHandle = getRotateHandlePosition(element, padding, zoom)
-        const isHovered = hoveredHandle === 'rotate'
-        const handleSize = (HANDLE_SIZE / 2) / zoom
-        const finalHandleSize = isHovered ? handleSize * HANDLE_HOVER_SCALE : handleSize
+    return handles;
+  }
 
-        ctx.strokeStyle = '#4a90d9'
-        ctx.lineWidth = 1.5 / zoom
-        ctx.beginPath()
-        ctx.moveTo(nHandle.x, nHandle.y)
-        ctx.lineTo(rotateHandle.x, rotateHandle.y)
-        ctx.stroke()
+  private drawRotateHandle(
+    ctx: CanvasRenderingContext2D,
+    element: {
+      position: { x: number; y: number };
+      size: { width: number; height: number };
+      rotation: number;
+    },
+    padding: number,
+    zoom: number,
+    hoveredHandle: HandleName | null,
+    nHandle: Handle,
+  ) {
+    const rotateHandle = getRotateHandlePosition(element, padding, zoom);
+    const isHovered = hoveredHandle === "rotate";
+    const handleSize = HANDLE_SIZE / 2 / zoom;
+    const finalHandleSize = isHovered
+      ? handleSize * HANDLE_HOVER_SCALE
+      : handleSize;
 
-        ctx.beginPath()
-        ctx.arc(rotateHandle.x, rotateHandle.y, finalHandleSize, 0, Math.PI * 2)
-        ctx.fillStyle = isHovered ? '#4a90d9' : '#ffffff'
-        ctx.fill()
-        ctx.strokeStyle = '#4a90d9'
-        ctx.lineWidth = 1.5 / zoom
-        ctx.stroke()
+    // Rotation connector with contrast outline
+    ctx.beginPath();
+    ctx.moveTo(nHandle.x, nHandle.y);
+    ctx.lineTo(rotateHandle.x, rotateHandle.y);
+
+    ctx.strokeStyle = SELECTION_HALO;
+    ctx.lineWidth = 3.5 / zoom;
+    ctx.stroke();
+
+    ctx.strokeStyle = SELECTION_COLOR;
+    ctx.lineWidth = 1.5 / zoom;
+    ctx.stroke();
+
+    // Rotation handle
+    ctx.beginPath();
+    ctx.arc(rotateHandle.x, rotateHandle.y, finalHandleSize, 0, Math.PI * 2);
+
+    ctx.fillStyle = isHovered ? SELECTION_COLOR : HANDLE_FILL;
+    ctx.strokeStyle = HANDLE_BORDER;
+    ctx.lineWidth = 1.5 / zoom;
+
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  drawSelection(
+    ctx: CanvasRenderingContext2D,
+    bounds: Bounds,
+    zoom: number,
+    options: SelectionDrawOptions,
+  ) {
+    const {
+      style,
+      color,
+      lineWidth,
+      fill,
+      padding = 0,
+      rotation = 0,
+      handles = false,
+      rotateHandle = false,
+      hoveredHandle = null,
+    } = options;
+
+    const centerX = bounds.x + bounds.width / 2;
+    const centerY = bounds.y + bounds.height / 2;
+
+    ctx.save();
+    ctx.translate(centerX, centerY);
+    ctx.rotate(degToRad(rotation));
+    ctx.translate(-centerX, -centerY);
+
+    const x = bounds.x - padding;
+    const y = bounds.y - padding;
+    const width = bounds.width + 2 * padding;
+    const height = bounds.height + 2 * padding;
+
+    // Optional selection fill
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fillRect(x, y, width, height);
     }
 
-    drawSelection(
-        ctx: CanvasRenderingContext2D,
-        bounds: Bounds,
-        zoom: number,
-        options: SelectionDrawOptions
-    ) {
-        const { style,
-            color,
-            lineWidth,
-            fill,
-            padding = 0,
-            rotation = 0,
-            handles = 0,
-            rotateHandle = false,
-            hoveredHandle = null,
-        } = options
-
-        const centerX = bounds.x + bounds.width / 2
-        const centerY = bounds.y + bounds.height / 2
-
-        ctx.save()
-        ctx.translate(centerX, centerY)
-        ctx.rotate(degToRad(rotation))
-        ctx.translate(-centerX, -centerY)
-
-        const x = bounds.x - padding
-        const y = bounds.y - padding
-        const width = bounds.width + 2 * padding
-        const height = bounds.height + 2 * padding
-
-        ctx.strokeStyle = color
-        ctx.lineWidth = lineWidth / zoom
-
-        if (style === 'dashed') {
-            ctx.setLineDash([6 / zoom, 3 / zoom])
-        }
-
-        ctx.strokeRect(x, y, width, height)
-        ctx.setLineDash([])
-
-        if (fill) {
-            ctx.fillStyle = fill
-            ctx.fillRect(x, y, width, height)
-        }
-
-        if (handles) {
-            const element = { position: { x: bounds.x, y: bounds.y }, size: { width: bounds.width, height: bounds.height }, rotation }
-            const drawnHandles = this.drawHandles(ctx, element, padding, zoom, hoveredHandle,)
-            if (rotateHandle) {
-                const nHandle = drawnHandles.find(h => h.name === 'n')!
-                this.drawRotateHandle(ctx, element, padding, zoom, hoveredHandle, nHandle)
-            }
-        }
-
-        ctx.restore()
+    if (style === "dashed") {
+      ctx.setLineDash([6 / zoom, 3 / zoom]);
     }
+
+    if (handles) {
+      // Dark halo keeps the boundary visible on bright artwork
+      ctx.strokeStyle = SELECTION_HALO;
+      ctx.lineWidth = 3.5 / zoom;
+      ctx.strokeRect(x, y, width, height);
+
+      // Lime selection boundary
+      ctx.strokeStyle = SELECTION_COLOR;
+      ctx.lineWidth = 1.5 / zoom;
+    } else {
+      // Preserve caller-defined styling for other outlines
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth / zoom;
+    }
+
+    ctx.strokeRect(x, y, width, height);
+    ctx.setLineDash([]);
+
+    if (handles) {
+      const element = {
+        position: { x: bounds.x, y: bounds.y },
+        size: { width: bounds.width, height: bounds.height },
+        rotation,
+      };
+
+      const drawnHandles = this.drawHandles(
+        ctx,
+        element,
+        padding,
+        zoom,
+        hoveredHandle,
+      );
+
+      if (rotateHandle) {
+        const nHandle = drawnHandles.find((h) => h.name === "n")!;
+
+        this.drawRotateHandle(
+          ctx,
+          element,
+          padding,
+          zoom,
+          hoveredHandle,
+          nHandle,
+        );
+      }
+    }
+
+    ctx.restore();
+  }
 }
