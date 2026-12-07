@@ -1,0 +1,622 @@
+/*
+ * Compament visual iteration 03
+ * Appearance only: the existing editor/store/rendering architecture is unchanged.
+ * Floating side panels are fixed for now; no dock/undock behavior is added.
+ */
+
+:root {
+  --palette-bg-canvas: #0f0f18;
+  --palette-bg-panel: #1d241f;
+  --palette-muted: #8e988c;
+  --palette-text: #e5e9dd;
+  --palette-accent: #aecd3e;
+  --palette-accent-2: #414066;
+
+  --color-bg: var(--palette-bg-canvas);
+  --color-bg-panel: var(--palette-bg-panel);
+  --color-bg-inset: #151c19;
+  --color-bg-raised: #2a342c;
+  --color-bg-breadcrumb: rgba(15, 15, 24, 0.82);
+  --color-panel: #131b17;
+  --color-panel-alt: var(--color-bg-breadcrumb);
+
+  --color-text: var(--palette-text);
+  --color-text-muted: #9da99a;
+  --color-text-dim: #707d70;
+
+  --color-border: rgba(171, 187, 149, 0.22);
+  --color-border-light: rgba(171, 187, 149, 0.1);
+  --color-hover: rgba(174, 205, 62, 0.09);
+  --color-hover-muted: rgba(171, 187, 149, 0.07);
+  --color-accent: var(--palette-accent);
+  --color-accent-bg: rgba(174, 205, 62, 0.11);
+  --color-accent-ring: rgba(174, 205, 62, 0.3);
+  --color-accent-2: var(--palette-accent-2);
+  --color-accent-2-bg: rgba(107, 104, 161, 0.12);
+  --color-accent-2-text: #b6b2e5;
+
+  --cmp-panel-width: clamp(244px, 20.7vw, 300px);
+  --cmp-panel-gap: 16px;
+  --cmp-panel-radius: 13px;
+  --cmp-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 3px 14px rgba(0, 0, 0, 0.26);
+  --cmp-hairline: rgba(179, 194, 162, 0.12);
+  color-scheme: dark;
+}
+
+.app {
+  position: relative;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 12px;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+
+/* The canvas occupies the entire work area; panels sit above it. */
+.app .app-body {
+  display: block;
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app .canvas-area {
+  display: flex;
+  position: absolute;
+  flex-direction: column;
+  inset: 0;
+  background: #0f0f18;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app .canvas-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  background-image:
+    radial-gradient(
+      circle at center,
+      rgba(162, 167, 193, 0.105) 0.7px,
+      transparent 1px
+    ),
+    radial-gradient(
+      ellipse at 50% 40%,
+      rgba(68, 61, 110, 0.085),
+      transparent 72%
+    );
+  background-size:
+    20px 20px,
+    100% 100%;
+  background-color: #11111c;
+  overflow: hidden;
+}
+
+.app .editor-canvas,
+.app .overlay-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.app .overlay-canvas {
+  pointer-events: none;
+}
+
+/* Top application bar: existing tool buttons are replaced by ToolPalette. */
+.app .toolbar {
+  position: relative;
+  z-index: 25;
+  box-shadow: none;
+  border-bottom: 1px solid rgba(171, 187, 149, 0.11);
+  background: #141622;
+  padding: 0 18px;
+  height: 48px;
+  min-height: 48px;
+}
+.app .toolbar-logo {
+  color: #e8ebdf;
+  font-weight: 720;
+  font-size: 14px;
+  letter-spacing: -0.035em;
+}
+.app .toolbar-logo::before {
+  display: inline-block;
+  vertical-align: -1px;
+  transform: rotate(-12deg);
+  margin-right: 10px;
+  border: 2px solid #aecd3e;
+  border-radius: 3px;
+  width: 10px;
+  height: 10px;
+  content: "";
+}
+.app .toolbar-divider,
+.app .toolbar-tools {
+  display: none;
+}
+.app .toolbar .export-btn {
+  border: 1px solid rgba(173, 186, 152, 0.27);
+  border-radius: 7px;
+  background: #252e28;
+  padding: 0 13px;
+  height: 30px;
+  color: #d7ddcb;
+  font-weight: 580;
+  font-size: 11px;
+}
+.app .toolbar .export-btn:hover {
+  border-color: rgba(174, 205, 62, 0.45);
+  background: #354033;
+}
+
+/* Canvas breadcrumb — clear location in the editor's hierarchy. */
+.app .canvas-breadcrumb-bar {
+  position: relative;
+  flex: 0 0 42px;
+  z-index: 12;
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(170, 179, 153, 0.12);
+  background: var(--color-bg-breadcrumb);
+  height: 42px;
+}
+.app .breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: transparent;
+  padding: 0 20px;
+  height: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.app .breadcrumb-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: #778676;
+}
+.app .breadcrumb-chevron,
+.app .breadcrumb-sep {
+  flex: none;
+  color: #6b716d;
+}
+.app .breadcrumb-label {
+  display: block;
+  cursor: default;
+  padding: 3px 4px;
+  max-width: 230px;
+  overflow: hidden;
+  color: #9ca99e;
+  font-weight: 520;
+  font-size: 11px;
+  text-overflow: ellipsis;
+}
+.app .breadcrumb-label:hover {
+  background: transparent;
+  color: #d7dfcd;
+}
+.app .breadcrumb-label.active {
+  color: #dce5d2;
+  font-weight: 650;
+}
+
+/* Chevron breadcrumb segments */
+.app .breadcrumb {
+  gap: 4px;
+}
+
+.app .breadcrumb-item {
+  position: relative;
+  flex: none;
+  isolation: isolate;
+  padding: 0 18px 0 22px;
+  height: 28px;
+}
+
+/* Outer outline and inner surface */
+.app .breadcrumb-item::before,
+.app .breadcrumb-item::after {
+  position: absolute;
+  z-index: 0;
+
+  clip-path: polygon(
+    0 0,
+    calc(100% - 6px) 0,
+    100% 50%,
+    calc(100% - 6px) 100%,
+    0 100%,
+    6px 50%
+  );
+  inset: 0;
+  pointer-events: none;
+  content: "";
+}
+
+.app .breadcrumb-item::before {
+  background: var(--color-border);
+}
+
+.app .breadcrumb-item::after {
+  inset: 1px;
+  background: var(--color-bg-breadcrumb);
+}
+
+/* Root: flat left edge, no left border */
+.app .breadcrumb-item:first-child {
+  padding-left: 10px;
+}
+
+.app .breadcrumb-item:first-child::before,
+.app .breadcrumb-item:first-child::after {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 10px) 0,
+    100% 50%,
+    calc(100% - 10px) 100%,
+    0 100%
+  );
+}
+
+.app .breadcrumb-item:first-child::after {
+  left: 0;
+}
+
+/* Keep text and icons above the shapes */
+.app .breadcrumb-item > * {
+  position: relative;
+  z-index: 1;
+}
+
+.app .breadcrumb-item:hover::after {
+  background: #222a25;
+}
+
+/* Floating side-panels: no docking interactions in this iteration. */
+.app .properties-panel,
+.app .layers-panel {
+  display: flex;
+  position: absolute;
+  top: 56px;
+  bottom: var(--cmp-panel-gap);
+  flex: none;
+  flex-direction: column;
+  z-index: 18;
+  backdrop-filter: blur(18px);
+  box-shadow:
+    var(--cmp-shadow),
+    0 1px 0 rgba(232, 241, 208, 0.035) inset;
+  border: 1px solid rgba(183, 199, 144, 0.22);
+  border-radius: var(--cmp-panel-radius);
+  background: linear-gradient(
+    180deg,
+    rgba(34, 41, 35, 0.97),
+    rgba(24, 30, 27, 0.98)
+  );
+  width: var(--cmp-panel-width);
+  min-width: 0;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.app .properties-panel {
+  right: auto;
+  left: var(--cmp-panel-gap);
+}
+.app .layers-panel {
+  right: var(--cmp-panel-gap);
+  left: auto;
+}
+
+.app .properties-panel .panel-header,
+.app .layers-panel .panel-header {
+  display: flex;
+  position: relative;
+  flex: none;
+  align-items: center;
+  z-index: 2;
+  border: 0;
+  border-bottom: 1px solid var(--cmp-hairline);
+  background: rgba(39, 49, 40, 0.9);
+  padding: 0 14px;
+  height: 44px;
+  min-height: 44px;
+  color: #e0e6d9;
+  font-weight: 660;
+  font-size: 12px;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+.app .layers-panel .panel-header {
+  justify-content: space-between;
+}
+.app .properties-panel .panel-body {
+  flex: 1 1 auto;
+  padding: 15px 14px 20px;
+  overflow-y: auto;
+  scrollbar-color: #58664f transparent;
+  scrollbar-width: thin;
+}
+.app .layers-panel {
+  overflow-y: auto;
+  scrollbar-color: #58664f transparent;
+  scrollbar-width: thin;
+}
+.app .panel-empty {
+  color: #8b9789;
+  font-size: 11px;
+}
+.app .properties-panel .property-groups {
+  gap: 16px;
+}
+.app .properties-panel .property-group {
+  gap: 9px;
+}
+.app .properties-panel .property-group-title {
+  margin: 0 0 2px;
+  border-bottom: 1px dashed rgba(184, 197, 164, 0.24);
+  padding: 9px 0 8px;
+  color: #bec9b7;
+  font-weight: 660;
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: capitalize;
+}
+.app .properties-panel .property-row {
+  gap: 7px;
+}
+.app .properties-panel .property-row-single {
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+}
+.app .properties-panel .property-row label {
+  color: #a4af9f;
+  font-size: 11px;
+}
+.app .properties-panel .property-row input,
+.app .properties-panel .property-row select,
+.app .properties-panel .layer-name-input,
+.app .layers-panel .layer-name-input {
+  transition:
+    border-color 0.12s,
+    background 0.12s,
+    box-shadow 0.12s;
+  outline: none;
+  border: 1px solid rgba(171, 189, 154, 0.23);
+  border-radius: 6px;
+  background: #141c18;
+  padding: 0 9px;
+  width: 100%;
+  min-width: 0;
+  height: 29px;
+  color: #e8ebdf;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.app .properties-panel .property-row input:focus,
+.app .properties-panel .property-row select:focus,
+.app .layers-panel .layer-name-input:focus {
+  box-shadow: 0 0 0 3px rgba(174, 205, 62, 0.13);
+  border-color: #aecd3e;
+}
+.app .properties-panel .property-row input:hover,
+.app .properties-panel .property-row select:hover {
+  border-color: rgba(189, 202, 166, 0.4);
+}
+.app .properties-panel .property-row input:disabled {
+  opacity: 0.55;
+}
+.app .properties-panel .color-control {
+  gap: 8px;
+}
+.app .properties-panel .color-control span {
+  color: #a8b4a1;
+}
+.app .properties-panel .color-input {
+  width: 32px !important;
+  height: 29px !important;
+}
+.app .properties-panel .element-actions {
+  gap: 8px;
+}
+.app .properties-panel .element-action-button {
+  flex: 1;
+  border: 1px solid rgba(167, 182, 148, 0.24);
+  border-radius: 7px;
+  background: #29312b;
+  height: 31px;
+  color: #d0dbbf;
+  font-weight: 580;
+  font-size: 11px;
+}
+.app .properties-panel .element-action-button:hover {
+  border-color: rgba(174, 205, 62, 0.38);
+  background: #374337;
+  color: #f0f2e7;
+}
+.app .properties-panel .element-action-button:last-child:hover {
+  border-color: rgba(188, 108, 108, 0.42);
+  background: rgba(188, 108, 108, 0.17);
+  color: #efb4b1;
+}
+
+/* Layers: quiet structure, explicit selection, no curved / diagonal striping. */
+.app .layers-panel .add-layer-btn {
+  border-radius: 6px;
+  width: 27px;
+  height: 27px;
+  color: #b6c4a8;
+}
+.app .layers-panel .add-layer-btn:hover {
+  background: rgba(174, 205, 62, 0.12);
+  color: #bedc65;
+}
+.app .layers-panel .layer-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
+  cursor: pointer;
+  border: 0;
+  border-bottom: 1px dashed rgba(174, 190, 153, 0.15);
+  border-left: 2px solid transparent;
+  background: transparent;
+  padding: 8px 11px;
+  min-height: 58px;
+}
+.app .layers-panel .layer-row:hover {
+  background: rgba(164, 181, 151, 0.065);
+}
+.app .layers-panel .layer-row.active {
+  border-left-color: #aecd3e;
+  background: rgba(174, 205, 62, 0.09);
+}
+.app .layers-panel .layer-preview {
+  flex: none;
+  border: 1px solid rgba(190, 204, 165, 0.22);
+  border-radius: 6px;
+  background-image: conic-gradient(
+    #2a332c 25%,
+    #161d19 0 50%,
+    #2a332c 0 75%,
+    #161d19 0
+  );
+  background-position: 0 0;
+  background-size: 12px 12px;
+  background-color: #19201b;
+  width: 36px;
+  height: 36px;
+}
+/* Locked layers get straight vertical hatching; this is status, not decoration. */
+.app .layers-panel .layer-row:has(button[title="Unlock layer"]) .layer-preview {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 6px,
+      rgba(195, 203, 170, 0.1) 6px,
+      rgba(195, 203, 170, 0.1) 7px
+    ),
+    conic-gradient(#2a332c 25%, #161d19 0 50%, #2a332c 0 75%, #161d19 0);
+}
+.app .layers-panel .layer-row:has(button[title="Show layer"]) .layer-preview {
+  opacity: 0.48;
+}
+.app .layers-panel .layer-row.active .layer-preview {
+  border-color: rgba(174, 205, 62, 0.53);
+}
+.app .layers-panel .layer-info {
+  gap: 5px;
+}
+.app .layers-panel .layer-name {
+  color: #d3ddc8;
+  font-weight: 560;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.app .layers-panel .layer-btn-group {
+  justify-content: flex-start;
+  gap: 2px;
+}
+.app .layers-panel .layer-btn-group button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border: 1px solid transparent !important;
+  border-radius: 5px !important;
+  background: transparent;
+  padding: 0;
+  width: 23px;
+  height: 23px;
+  color: #839180;
+}
+.app .layers-panel .layer-btn-group button:hover {
+  background: rgba(175, 194, 163, 0.1);
+  color: #e3e9d8;
+}
+.app .layers-panel .layer-btn-group button.btn-delete:hover {
+  background: rgba(199, 109, 102, 0.14);
+  color: #edaaa6;
+}
+
+.app .zoom-indicator {
+  position: absolute;
+  right: auto;
+  bottom: 17px;
+  left: 50%;
+  transform: translateX(-50%);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(183, 199, 144, 0.23);
+  border-radius: 7px;
+  background: rgba(32, 39, 33, 0.85);
+  padding: 6px 11px;
+  color: #afc39e;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.app .zoom-indicator:hover {
+  background: #303b31;
+  color: #e8eddd;
+}
+
+.app button:focus-visible,
+.app input:focus-visible {
+  outline: 2px solid #aecd3e;
+  outline-offset: 2px;
+}
+
+@media (max-width: 1020px) {
+  :root {
+    --cmp-panel-width: 230px;
+    --cmp-panel-gap: 10px;
+  }
+  .app .properties-panel,
+  .app .layers-panel {
+    top: 52px;
+  }
+}
+
+@media (max-width: 700px) {
+  :root {
+    --cmp-panel-width: 188px;
+    --cmp-panel-gap: 7px;
+  }
+  .app .properties-panel,
+  .app .layers-panel {
+    top: 48px;
+    border-radius: 9px;
+  }
+  .app .properties-panel .panel-body {
+    padding: 11px 9px;
+  }
+  .app .layers-panel .layer-btn-group button {
+    width: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app *,
+  .app *::before,
+  .app *::after {
+    transition-duration: 0ms !important;
+  }
+}
+
+.app input:focus {
+  outline: none;
+  box-shadow: none;
+}

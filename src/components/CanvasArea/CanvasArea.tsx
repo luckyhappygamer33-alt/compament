@@ -10,6 +10,7 @@ import {
 import { useEditorStore, selectActiveEditor } from "../../store/editorStore";
 import { type Layer, type Viewport } from "../../types/schema";
 import Breadcrumb from "../Breadcrumb/Breadcrumb";
+import ToolPalette from "../ToolPalette/ToolPalette";
 import { type HandleName } from "./CanvasTypes";
 
 import { Renderer } from "./Render/Renderer";
@@ -361,6 +362,7 @@ const CanvasArea = forwardRef<CanvasAreaHandler>((_, ref) => {
       <div className="canvas-viewport">
         <canvas ref={canvasRef} className="editor-canvas" />
         <canvas ref={overlayCanvasRef} className="overlay-canvas" />
+        <ToolPalette />
         {artboardSize && (
           <div className="zoom-indicator" onClick={handleResetZoom}>
             {Math.round((zoom / fitZoom) * 100)}%

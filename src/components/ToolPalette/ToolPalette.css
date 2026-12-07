@@ -1,0 +1,95 @@
+/* Canvas-local quick tool switcher; intentionally unobtrusive until used. */
+.canvas-viewport .tool-palette {
+  display: flex;
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  align-items: center;
+  gap: 3px;
+  transform: translate(-50%, -4px);
+  opacity: 0.27;
+  z-index: 20;
+  backdrop-filter: blur(18px);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease,
+    border-color 160ms ease;
+  box-shadow:
+    0 15px 40px rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.035) inset;
+  border: 1px solid rgba(183, 199, 144, 0.26);
+  border-radius: 12px;
+  background: rgba(30, 37, 32, 0.95);
+  padding: 6px;
+  max-width: calc(100% - 24px);
+  user-select: none;
+}
+
+.canvas-viewport .tool-palette:hover,
+.canvas-viewport .tool-palette:focus-within {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  border-color: rgba(183, 199, 144, 0.45);
+}
+
+.canvas-viewport .tool-palette-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  appearance: none;
+  transition:
+    color 120ms ease,
+    background 120ms ease,
+    border-color 120ms ease;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  padding: 0;
+  width: 35px;
+  height: 35px;
+  color: #a7b0a1;
+}
+
+.canvas-viewport .tool-palette-button:hover {
+  background: #394435;
+  color: #e8ebdf;
+}
+
+.canvas-viewport .tool-palette-button.active {
+  border-color: rgba(174, 205, 62, 0.28);
+  background: rgba(174, 205, 62, 0.13);
+  color: #bedb64;
+}
+
+.canvas-viewport .tool-palette-group-start {
+  position: relative;
+  margin-left: 9px;
+}
+
+.canvas-viewport .tool-palette-group-start::before {
+  position: absolute;
+  top: 5px;
+  left: -7px;
+  border-left: 1px dashed rgba(180, 196, 163, 0.3);
+  height: 23px;
+  content: "";
+}
+
+.canvas-viewport .tool-palette-button:focus-visible {
+  outline: 2px solid #aecd3e;
+  outline-offset: 2px;
+}
+
+@media (hover: none) {
+  .canvas-viewport .tool-palette {
+    opacity: 0.94;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas-viewport .tool-palette,
+  .canvas-viewport .tool-palette-button {
+    transition: none;
+  }
+}

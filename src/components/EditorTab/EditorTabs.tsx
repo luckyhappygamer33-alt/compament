@@ -1,7 +1,42 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { selectActiveEditor, useEditorStore } from "../../store/editorStore";
 import "./EditorTabs.css";
+
+function EditorTabLabel({ name }: { name: string }) {
+  const clipRef = useRef<HTMLSpanElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const clip = clipRef.current;
+    const text = textRef.current;
+    if (!clip || !text) return;
+
+    const updateOverflow = () => {
+      const overflow = Math.max(0, text.scrollWidth - clip.clientWidth);
+
+      clip.style.setProperty("--name-offset", `${-overflow}px`);
+
+      clip.classList.toggle("overflowing", overflow > 1);
+    };
+
+    const observer = new ResizeObserver(updateOverflow);
+    observer.observe(clip);
+    observer.observe(text);
+
+    updateOverflow();
+
+    return () => observer.disconnect();
+  }, [name]);
+
+  return (
+    <span className="editor-tab-label-clip" ref={clipRef}>
+      <span className="editor-tab-label-text" ref={textRef}>
+        {name}
+      </span>
+    </span>
+  );
+}
 
 export function EditorTabs() {
   const editors = useEditorStore((state) => state.editors);
@@ -47,42 +82,46 @@ export function EditorTabs() {
   return (
     <div className="editor-tabs">
       {Object.values(editors).map((editor) => (
-        <div className="editor-tab" key={editor.id}>
-          {editingId === editor.id ? (
-            <input
-              key={editor.id}
-              autoFocus
-              aria-label={`Rename ${editor.name}`}
-              value={draftName}
-              onChange={(e) => setDraftName(e.target.value)}
-              onBlur={() => finishRenaming(editor.id)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.currentTarget.blur();
-                }
+        <div
+          key={editor.id}
+          className={`editor-tab ${editor.id === activeEditorId ? "active" : ""}`}
+        >
+          <div className="editor-tab-name">
+            <span className="editor-tab-name-measure" aria-hidden="true">
+              {editingId === editor.id ? draftName || " " : editor.name}
+            </span>
 
-                if (e.key === "Escape") {
-                  setEditingId(null);
-                }
-              }}
-            />
-          ) : (
-            <button
-              key={editor.id}
-              type="button"
-              aria-pressed={editor.id === activeEditorId}
-              onClick={() => setActiveEditor(editor.id)}
-              onDoubleClick={() => startRenaming(editor.id, editor.name)}
-            >
-              {editor.name}
-            </button>
-          )}
+            {editingId === editor.id ? (
+              <input
+                autoFocus
+                aria-label={`Rename ${editor.name}`}
+                value={draftName}
+                onChange={(e) => setDraftName(e.target.value)}
+                onFocus={(e) => e.currentTarget.select()}
+                onBlur={() => finishRenaming(editor.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") e.currentTarget.blur();
+                  if (e.key === "Escape") setEditingId(null);
+                }}
+              />
+            ) : (
+              <button
+                type="button"
+                aria-pressed={editor.id === activeEditorId}
+                onClick={() => setActiveEditor(editor.id)}
+                onDoubleClick={() => startRenaming(editor.id, editor.name)}
+              >
+                <EditorTabLabel name={editor.name} />
+              </button>
+            )}
+          </div>
+
           {Object.keys(editors).length > 1 && (
             <button
               type="button"
               className="editor-tab-close"
               aria-label={`Close ${editor.name}`}
-              title="Close button"
+              title="Close editor"
               onClick={() => closeEditor(editor.id)}
             >
               ×
