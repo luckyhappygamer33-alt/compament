@@ -283,9 +283,8 @@ export default function PropertiesPanel({ onBake }: { onBake: () => void }) {
           y: updatedElement.position.y - heightDifference / 2,
         },
       };
-
-      updateElements(activeLayer.id, changesById);
     }
+    updateElements(activeLayer.id, changesById);
   }
 
   return (
