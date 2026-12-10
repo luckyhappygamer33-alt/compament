@@ -136,26 +136,34 @@ export class SelectTool implements InteractionTool {
       for (const element of layer.elements) {
         if (!selectedSet.has(element.id)) continue;
 
-        selectionRenderer.drawSelection(
-          ctx,
-          {
-            x: element.position.x,
-            y: element.position.y,
-            width: element.size.width,
-            height: element.size.height,
-          },
-          zoom,
-          {
+        const bounds = {
+          x: element.position.x,
+          y: element.position.y,
+          width: element.size.width,
+          height: element.size.height,
+        };
+
+        // Multi-selection: dark halo behind the lime outline
+        if (!isSingle) {
+          selectionRenderer.drawSelection(ctx, bounds, zoom, {
             style: "solid",
-            color: "#7bb4f1",
-            lineWidth: 2,
+            color: "#10151B",
+            lineWidth: 3.5,
             padding: SELECTION_PADDING,
             rotation: element.rotation,
-            handles: isSingle,
-            rotateHandle: isSingle,
-            hoveredHandle,
-          },
-        );
+          });
+        }
+
+        selectionRenderer.drawSelection(ctx, bounds, zoom, {
+          style: "solid",
+          color: "#B5CF65",
+          lineWidth: 1.5,
+          padding: SELECTION_PADDING,
+          rotation: element.rotation,
+          handles: isSingle,
+          rotateHandle: isSingle,
+          hoveredHandle,
+        });
       }
     }
   }
