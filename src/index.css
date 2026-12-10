@@ -10,7 +10,7 @@
 
 :root {
   /* ── Layout ───────────────────────────────────────────── */
-  --toolbar-height: 40px;
+  --toopbar-height: 40px;
   --panel-width: 200px;
 
   /* ── Raw palette ──────────────────────────────────────── */

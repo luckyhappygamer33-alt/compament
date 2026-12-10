@@ -1,7 +1,7 @@
 import "./App.css";
 import "./styles/CompamentTheme.css";
 import { useEditorStore, selectActiveEditor } from "./store/editorStore";
-import Toolbar from "./components/Toolbar/Toolbar";
+import Topbar from "./components/Topbar/Topbar";
 import PropertiesPanel from "./components/PropertiesPanel/PropertiesPanel";
 import CanvasArea, {
   type CanvasAreaHandler,
@@ -30,7 +30,7 @@ export default function App() {
       {/* Modal sits on top of everything until a project is created */}
       {!hasProject && <NewProjectModal />}
 
-      <Toolbar />
+      <Topbar />
       <EditorTabs />
       <div className="app-body">
         <PropertiesPanel onBake={() => canvasAreaRef.current?.handleBake()} />

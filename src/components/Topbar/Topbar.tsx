@@ -1,7 +1,7 @@
-import "./Toolbar.css";
+import "./Topbar.css";
 import { useEditorStore, selectActiveEditor } from "../../store/editorStore";
 
-export default function Toolbar() {
+export default function Topbar() {
   //editor data
   const activeEditor = useEditorStore(selectActiveEditor);
 
@@ -11,11 +11,11 @@ export default function Toolbar() {
   const setActiveTool = useEditorStore((state) => state.setActiveTool);
 
   return (
-    <div className="toolbar">
-      <div className="toolbar-left">
-        <span className="toolbar-logo">Compament</span>
-        <div className="toolbar-divider" />
-        <div className="toolbar-tools">
+    <div className="topbar">
+      <div className="topbar-left">
+        <span className="topbar-logo">Compament</span>
+        <div className="topbar-divider" />
+        <div className="topbar-tools">
           {/* tools will go here — select, rectangle, ellipse, text, image */}
           <button
             className={`tool-btn ${activeTool === "select" ? "active" : ""}`}
@@ -56,7 +56,7 @@ export default function Toolbar() {
           </button>
         </div>
       </div>
-      <div className="toolbar-right">
+      <div className="topbar-right">
         <button className="export-btn">Export</button>
       </div>
     </div>
