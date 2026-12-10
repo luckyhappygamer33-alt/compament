@@ -1,17 +1,19 @@
 import { useState } from "react";
 
 import {
-  ChevronUp,
   ChevronDown,
+  ChevronUp,
   Eye,
   EyeOff,
+  LayerArrowDown,
   Lock,
   LockOpen,
-  Trash2,
   Plus,
-  LayerArrowDown,
+  Trash2,
 } from "lucide-react";
-import { useEditorStore, selectActiveEditor } from "../../store/editorStore";
+
+import { selectActiveEditor,useEditorStore } from "../../store/editorStore";
+
 import OverflowLabel from "../OverflowLabel/OverflowLabel";
 
 import "./LayersPanel.css";

@@ -1,5 +1,5 @@
 import type { BaseElement } from '../../types/schema'
-import { type HandleName, type Handle } from './CanvasTypes'
+import { type Handle,type HandleName } from './CanvasTypes'
 
 export {
     degToRad, normalizeDegrees, hitTest, toLocalSpace,

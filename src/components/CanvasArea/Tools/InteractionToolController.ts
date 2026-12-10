@@ -1,7 +1,8 @@
 import type { RefObject } from "react"
-import type { InteractionTool } from "./InteractionTool"
+
 import type { Layer } from "../../../types/schema"
 import type { SelectionRenderer } from "../Render/SelectionRenderer"
+import type { InteractionTool } from "./InteractionTool"
 
 export class InteractionToolController implements InteractionTool {
     readonly type = 'interaction'

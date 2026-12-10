@@ -1,9 +1,11 @@
 import type { RefObject } from 'react'
-import type { Element, EllipseElement } from '../../../types/schema'
+
 import { uid } from '../../../store/editorStore'
+
+import type { Element, EllipseElement } from '../../../types/schema'
+import type { CanvasContext } from '../CanvasTypes'
 import { beginElement, endElement } from '../Render/ElementRenderHelpers'
 import type { ElementTool } from './ElementTool'
-import type { CanvasContext } from '../CanvasTypes'
 
 interface EllipseToolRefs {
     activeLayerIdRef: RefObject<string | null>

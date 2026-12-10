@@ -1,5 +1,6 @@
-import "./ColorPropertyWidget.css";
 import type * as SelectionProperties from "../SelectionProperties";
+
+import "./ColorPropertyWidget.css";
 
 type ColorPropertyStates = {
   r: SelectionProperties.PropertyState<number>;

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { type CSSProperties,useEffect, useRef, useState } from "react";
+
 import "./OverflowLabel.css";
 
 type Props = {

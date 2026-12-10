@@ -1,14 +1,12 @@
 import type { RefObject } from "react";
 
-import type { Layer, Element, BaseElement } from "../../../types/schema";
+import { uid } from "../../../store/editorStore";
 
+import type { BaseElement,Element, Layer } from "../../../types/schema";
+import { getBuffer } from "../BufferRegistry";
+import { degToRad } from "../CanvasHelpers";
 import type { Renderer } from "../Render/Renderer";
 import type { SelectionRenderer } from "../Render/SelectionRenderer";
-
-import { uid } from "../../../store/editorStore";
-import { degToRad } from "../CanvasHelpers";
-import { getBuffer } from "../BufferRegistry";
-
 import type { InteractionTool } from "./InteractionTool";
 
 interface RectangleSelectToolRefs {

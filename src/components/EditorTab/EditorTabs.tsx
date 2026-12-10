@@ -1,8 +1,10 @@
 import { useState } from "react";
 
 import { selectActiveEditor, useEditorStore } from "../../store/editorStore";
-import OverflowLabel from "../OverflowLabel/OverflowLabel";
+
 import { useSmoothWheelScroll } from "../../hooks/useSmoothWheelScroll";
+
+import OverflowLabel from "../OverflowLabel/OverflowLabel";
 
 import "./EditorTabs.css";
 

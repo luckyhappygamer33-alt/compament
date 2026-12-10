@@ -1,5 +1,5 @@
 import type { Element } from '../../../types/schema'
-import { type PropertyBranch, type MasterPropertiesObject, isObject } from './MasterPropertiesObjectBuilder'
+import { isObject,type MasterPropertiesObject, type PropertyBranch } from './MasterPropertiesObjectBuilder'
 
 export type PropertyState<T> =
     | {

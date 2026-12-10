@@ -1,15 +1,18 @@
-import "./App.css";
-import "./styles/CompamentTheme.css";
-import { useEditorStore, selectActiveEditor } from "./store/editorStore";
-import Topbar from "./components/Topbar/Topbar";
-import PropertiesPanel from "./components/PropertiesPanel/PropertiesPanel";
+import { useRef } from "react";
+
+import { selectActiveEditor,useEditorStore } from "./store/editorStore";
+
 import CanvasArea, {
   type CanvasAreaHandler,
 } from "./components/CanvasArea/CanvasArea";
+import { EditorTabs } from "./components/EditorTab/EditorTabs";
 import LayersPanel from "./components/LayersPanel/LayersPanel";
 import NewProjectModal from "./components/NewProjectModal/NewProjectModal";
-import { useRef } from "react";
-import { EditorTabs } from "./components/EditorTab/EditorTabs";
+import PropertiesPanel from "./components/PropertiesPanel/PropertiesPanel";
+import Topbar from "./components/Topbar/Topbar";
+
+import "./App.css";
+import "./styles/CompamentTheme.css";
 
 export default function App() {
   // artboardSize is null until initProject is called

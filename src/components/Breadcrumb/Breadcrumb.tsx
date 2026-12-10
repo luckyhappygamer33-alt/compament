@@ -1,5 +1,7 @@
 import { Layers3 } from "lucide-react";
+
 import { selectActiveEditor, useEditorStore } from "../../store/editorStore";
+
 import "./Breadcrumb.css";
 
 export default function Breadcrumb() {

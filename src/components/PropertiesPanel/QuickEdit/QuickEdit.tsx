@@ -1,6 +1,8 @@
-import { useState, type ReactNode } from "react";
+import { type ReactNode,useState } from "react";
+
 import * as PropertyInput from "./../PropertyInput";
 import * as SelectionProperties from "./../SelectionProperties";
+
 import "./QuickEdit.css";
 
 type QuickKey = "x" | "y" | "width" | "height" | "rotation" | "opacity";

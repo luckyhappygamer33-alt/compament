@@ -1,6 +1,7 @@
 import type { RefObject } from 'react'
-import type { Renderer } from '../Render/Renderer'
+
 import { getBuffer } from '../BufferRegistry'
+import type { Renderer } from '../Render/Renderer'
 import type { DrawingTool } from './DrawingTool'
 
 interface BrushToolRefs {

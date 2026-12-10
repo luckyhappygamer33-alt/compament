@@ -1,4 +1,5 @@
 import type { RefObject } from 'react'
+
 import type { DrawingTool } from './DrawingTool'
 
 export class DrawingToolController implements DrawingTool {

@@ -1,9 +1,8 @@
 import type { Viewport } from "../../../types/schema";
-import { ViewportController } from "./ViewportController";
-
+import type { DrawingTool } from "../Tools/DrawingTool";
 import type { ElementTool } from "../Tools/ElementTool";
 import type { InteractionTool } from "../Tools/InteractionTool";
-import type { DrawingTool } from "../Tools/DrawingTool";
+import { ViewportController } from "./ViewportController";
 
 interface InputActions {
   getViewport: () => Viewport;

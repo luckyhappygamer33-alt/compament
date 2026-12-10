@@ -1,5 +1,6 @@
+import { selectActiveEditor,useEditorStore } from "../../store/editorStore";
+
 import "./Topbar.css";
-import { useEditorStore, selectActiveEditor } from "../../store/editorStore";
 
 export default function Topbar() {
   //editor data

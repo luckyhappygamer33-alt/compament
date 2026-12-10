@@ -1,11 +1,13 @@
 import {
-  MousePointer2,
-  Square,
   Circle,
+  MousePointer2,
   Paintbrush,
   ScanLine,
+  Square,
 } from "lucide-react";
+
 import { selectActiveEditor, useEditorStore } from "../../store/editorStore";
+
 import "./ToolPalette.css";
 
 // Only tools that already have canvas interactions are shown here.

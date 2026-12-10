@@ -1,12 +1,11 @@
 import type { InputHTMLAttributes } from 'react'
+
 import type { PropertyState } from '../SelectionProperties/SelectionPropertyStatesResolver'
 import {
-    getDraft,
-    setDraft,
     deleteDraft,
-    notifyDraftChange
-
-} from './SelectionDraftStore'
+    getDraft,
+    notifyDraftChange,
+    setDraft} from './SelectionDraftStore'
 
 type ParsedInput =
     | {

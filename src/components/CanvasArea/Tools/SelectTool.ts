@@ -1,21 +1,18 @@
 import type { RefObject } from "react";
 
-import type { Layer, Element } from "../../../types/schema";
-import type { HandleName } from "../CanvasTypes";
-
-import type { Renderer } from "../Render/Renderer";
-import { SelectionRenderer } from "../Render/SelectionRenderer";
-
+import type { Element,Layer } from "../../../types/schema";
 import {
-  toLocalSpace,
+  computeResize,
   getHandlePositions,
   getRotateHandlePosition,
   hitTest,
-  rotatePoint,
-  computeResize,
   normalizeDegrees,
+  rotatePoint,
+  toLocalSpace,
 } from "../CanvasHelpers";
-
+import type { HandleName } from "../CanvasTypes";
+import type { Renderer } from "../Render/Renderer";
+import { SelectionRenderer } from "../Render/SelectionRenderer";
 import type { InteractionTool } from "./InteractionTool";
 
 interface SelectToolRefs {

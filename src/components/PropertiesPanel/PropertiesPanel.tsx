@@ -1,12 +1,15 @@
-import "./PropertiesPanel.css";
-import { useEditorStore, selectActiveEditor } from "../../store/editorStore";
-import * as SelectionProperties from "./SelectionProperties";
+import { selectActiveEditor,useEditorStore } from "../../store/editorStore";
+
+import { useSmoothWheelScroll } from "../../hooks/useSmoothWheelScroll";
+
+import { type Element } from "../../types/schema";
 import * as PropertyInput from "./PropertyInput";
+import PropertySection from "./PropertySection/PropertySection";
 import * as PropertyWidget from "./PropertyWidget";
 import QuickEdit from "./QuickEdit/QuickEdit";
-import PropertySection from "./PropertySection/PropertySection";
-import { type Element } from "../../types/schema";
-import { useSmoothWheelScroll } from "../../hooks/useSmoothWheelScroll";
+import * as SelectionProperties from "./SelectionProperties";
+
+import "./PropertiesPanel.css";
 
 function updatePropertyAtPath<T extends object>(
   object: T,

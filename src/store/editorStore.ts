@@ -1,10 +1,11 @@
 import { create } from "zustand";
-import type { Layer, Element, Editor, Tool, Viewport } from "../types/schema";
+
 import {
   createBuffer,
   deleteBuffer,
   mergeBuffer,
 } from "../components/CanvasArea/BufferRegistry";
+import type { Editor, Element, Layer, Tool, Viewport } from "../types/schema";
 // ----------------------------------------------------------------
 // Helpers
 // ----------------------------------------------------------------

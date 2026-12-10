@@ -1,10 +1,10 @@
 import { useEffect, useSyncExternalStore } from 'react'
+
 import { type ResolvedPropertyStates } from '../SelectionProperties/SelectionPropertyStatesResolver'
 import {
-    subscribe,
+    clearDrafts,
     getSnapshot,
-    clearDrafts
-} from './SelectionDraftStore'
+    subscribe} from './SelectionDraftStore'
 
 export function useSelectionDraftSync(
     selectedElementIds: string[],

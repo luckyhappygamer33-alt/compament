@@ -1,16 +1,13 @@
 import { type RefObject } from "react";
 
-import type { Layer, Size, Element } from "../../../types/schema";
-import type { HandleName, CanvasContext } from "../CanvasTypes";
-import { OverlayRenderer } from "./OverlayRenderer";
-import { SelectionRenderer } from "./SelectionRenderer";
-
-import { CompositeManager } from "./CompositeManager";
-
+import type { Element,Layer, Size } from "../../../types/schema";
+import { getBuffer } from "../BufferRegistry";
+import type { CanvasContext,HandleName } from "../CanvasTypes";
 import type { ElementTool } from "../Tools/ElementTool";
 import type { InteractionTool } from "../Tools/InteractionTool";
-
-import { getBuffer } from "../BufferRegistry";
+import { CompositeManager } from "./CompositeManager";
+import { OverlayRenderer } from "./OverlayRenderer";
+import { SelectionRenderer } from "./SelectionRenderer";
 
 declare global {
   interface Window {

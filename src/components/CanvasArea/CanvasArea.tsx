@@ -1,35 +1,33 @@
-import "./CanvasArea.css";
-
 import {
-  useRef,
-  useEffect,
-  useState,
   forwardRef,
+  useEffect,
   useImperativeHandle,
+  useRef,
+  useState,
 } from "react";
-import { useEditorStore, selectActiveEditor } from "../../store/editorStore";
+
+import { selectActiveEditor,useEditorStore } from "../../store/editorStore";
+
 import { type Layer, type Viewport } from "../../types/schema";
 import Breadcrumb from "../Breadcrumb/Breadcrumb";
 import ToolPalette from "../ToolPalette/ToolPalette";
 import { type HandleName } from "./CanvasTypes";
-
-import { Renderer } from "./Render/Renderer";
 import { InputHandler } from "./InputHandling/InputHandler";
-
-import type { ElementTool } from "./Tools/ElementTool";
-import type { InteractionTool } from "./Tools/InteractionTool";
-import type { DrawingTool } from "./Tools/DrawingTool";
-
-import { InteractionToolController } from "./Tools/InteractionToolController";
-import { ElementToolController } from "./Tools/ElementToolController";
-import { DrawingToolController } from "./Tools/DrawingToolController";
-
-import { RectangleTool } from "./Tools/RectangleTool";
-import { EllipseTool } from "./Tools/EllipseTool";
-import { SelectTool } from "./Tools/SelectTool";
+import { Renderer } from "./Render/Renderer";
 import { BrushTool } from "./Tools/BrushTool";
-import { RectangleSelectTool } from "./Tools/RectangleSelectTool";
+import type { DrawingTool } from "./Tools/DrawingTool";
+import { DrawingToolController } from "./Tools/DrawingToolController";
+import type { ElementTool } from "./Tools/ElementTool";
+import { ElementToolController } from "./Tools/ElementToolController";
+import { EllipseTool } from "./Tools/EllipseTool";
 import { ImageTool } from "./Tools/ImageTool";
+import type { InteractionTool } from "./Tools/InteractionTool";
+import { InteractionToolController } from "./Tools/InteractionToolController";
+import { RectangleSelectTool } from "./Tools/RectangleSelectTool";
+import { RectangleTool } from "./Tools/RectangleTool";
+import { SelectTool } from "./Tools/SelectTool";
+
+import "./CanvasArea.css";
 
 const EMPTY_LAYERS: readonly Layer[] = [];
 const EMPTY_SELECTION: readonly string[] = [];

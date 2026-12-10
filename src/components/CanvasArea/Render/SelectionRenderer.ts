@@ -1,9 +1,9 @@
-import type { HandleName, Handle } from "../CanvasTypes";
 import {
   degToRad,
   getHandlePositions,
   getRotateHandlePosition,
 } from "../CanvasHelpers";
+import type { Handle,HandleName } from "../CanvasTypes";
 
 interface Bounds {
   x: number;
