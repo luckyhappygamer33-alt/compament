@@ -336,7 +336,7 @@
 }
 .app .properties-panel .panel-body {
   flex: 1 1 auto;
-  padding: 15px 14px 20px;
+  padding: 0;
   overflow-y: auto;
   scrollbar-color: #58664f transparent;
   scrollbar-width: thin;
@@ -351,7 +351,7 @@
   font-size: 11px;
 }
 .app .properties-panel .property-groups {
-  gap: 16px;
+  gap: 0;
 }
 .app .properties-panel .property-group {
   gap: 9px;
@@ -367,7 +367,7 @@
   text-transform: capitalize;
 }
 .app .properties-panel .property-row {
-  gap: 7px;
+  gap: 10px 16px;
 }
 .app .properties-panel .property-row-single {
   grid-template-columns: 72px minmax(0, 1fr) auto;
@@ -617,7 +617,7 @@
     border-radius: 9px;
   }
   .app .properties-panel .panel-body {
-    padding: 11px 9px;
+    padding: 0;
   }
   .app .layers-panel .layer-btn-group button {
     width: 20px;

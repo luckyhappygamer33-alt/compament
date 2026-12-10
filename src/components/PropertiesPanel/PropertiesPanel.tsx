@@ -3,6 +3,8 @@ import { useEditorStore, selectActiveEditor } from "../../store/editorStore";
 import * as SelectionProperties from "./SelectionProperties";
 import * as PropertyInput from "./PropertyInput";
 import * as PropertyWidget from "./PropertyWidget";
+import QuickEdit from "./QuickEdit/QuickEdit";
+import PropertySection from "./PropertySection/PropertySection";
 import { type Element } from "../../types/schema";
 
 function updatePropertyAtPath<T extends object>(
@@ -114,13 +116,83 @@ export default function PropertiesPanel({ onBake }: { onBake: () => void }) {
     currentPath: string[],
     masterLevel: SelectionProperties.PropertyBranch,
   ) {
+    ///temp for rotation and cornerRadius properties
+    const geometryKeys = ["rotation", "cornerRadius"];
+    const firstGeometryKey =
+      currentPath.length === 0
+        ? geometryKeys.find((key) => key in propertiesStatesLevel)
+        : undefined;
+    ///temp
+    const basicKeys = ["id", "type", "source"];
+
+    const firstBasicKey =
+      currentPath.length === 0
+        ? basicKeys.find((key) => key in propertiesStatesLevel)
+        : undefined;
     return Object.entries(propertiesStatesLevel).map(([property, value]) => {
+      if (currentPath.length === 0 && basicKeys.includes(property)) {
+        if (property !== firstBasicKey) return null;
+
+        return (
+          <section key="basic" className="property-basic-section">
+            <div className="property-basic-section__title">
+              Basic Properties
+            </div>
+
+            <div className="property-basic-section__body">
+              {basicKeys.map((key) => {
+                const state = propertiesStatesLevel[key];
+                const type = masterLevel[key];
+
+                if (
+                  typeof type !== "string" ||
+                  typeof state !== "object" ||
+                  state === null
+                ) {
+                  return null;
+                }
+
+                return addProperty(
+                  key,
+                  state as SelectionProperties.PropertyState<unknown>,
+                  [key],
+                  type,
+                );
+              })}
+            </div>
+          </section>
+        );
+      }
+      ///temp for rotation and cornerRadius properties
+      if (currentPath.length === 0 && geometryKeys.includes(property)) {
+        if (property !== firstGeometryKey) return null;
+
+        return (
+          <PropertySection key="geometry" title="Geometry">
+            {geometryKeys.map((key) => {
+              const state = propertiesStatesLevel[key];
+              const type = masterLevel[key];
+
+              if (typeof type !== "string" || !state) return null;
+
+              return addProperty(
+                key,
+                state as SelectionProperties.PropertyState<unknown>,
+                [key],
+                type,
+              );
+            })}
+          </PropertySection>
+        );
+      }
+      ///temp
       if (typeof value !== "object" || value == null) return null;
 
       const node = masterLevel[property];
       if (!node) return null;
 
       const propertyPath = [...currentPath, property];
+      const nested = currentPath.length > 0;
 
       const propertyWidget = PropertyWidget.getPropertyWidget(
         propertyPath,
@@ -129,11 +201,23 @@ export default function PropertiesPanel({ onBake }: { onBake: () => void }) {
       );
 
       if (propertyWidget) {
-        return <div key={property}>{propertyWidget}</div>;
+        if (typeof node !== "string" && currentPath.length < 2) {
+          return (
+            <PropertySection key={property} title={property} nested={nested}>
+              {propertyWidget}
+            </PropertySection>
+          );
+        }
+        return (
+          <div key={property} className="property-fields">
+            {propertyWidget}
+          </div>
+        );
       }
 
       if (propertyPath.join(".") === "style.opacity") return null; //hide alpha from color)
 
+      // Individual properties always render as inputs
       if (typeof node === "string") {
         return addProperty(
           property,
@@ -143,12 +227,24 @@ export default function PropertiesPanel({ onBake }: { onBake: () => void }) {
         );
       }
 
-      const propertyStatesLevel = value as Record<string, unknown>;
+      const children = addPropertiesLevel(
+        value as Record<string, unknown>,
+        propertyPath,
+        node,
+      );
+
+      if (currentPath.length >= 2) {
+        return (
+          <div key={property} className="property-flat-group">
+            {children}
+          </div>
+        );
+      }
+
       return (
-        <div key={property}>
-          <div className="property-group-title">{property}</div>
-          {addPropertiesLevel(propertyStatesLevel, propertyPath, node)}
-        </div>
+        <PropertySection key={property} title={property} nested={nested}>
+          {children}
+        </PropertySection>
       );
     });
   }
@@ -193,6 +289,13 @@ export default function PropertiesPanel({ onBake }: { onBake: () => void }) {
     <div className="properties-panel">
       <div className="panel-header">Properties</div>
 
+      <QuickEdit
+        masterPropertiesObject={masterPropertiesObject}
+        resolvedPropertyStates={resolvedPropertyStates}
+        selectedElementIds={selectedElementIds}
+        onUpdate={updateProperty}
+      />
+
       <div className="panel-body">
         {selectedElements.length === 0 ? (
           <span className="panel-empty">No elements selected</span>
@@ -200,34 +303,29 @@ export default function PropertiesPanel({ onBake }: { onBake: () => void }) {
           <div className="property-groups">
             {addProperties()}
 
-            <section className="property-group">
-              <div className="property-group-title">Element Actions</div>
+            <div className="element-actions">
+              <button
+                type="button"
+                className="element-action-button"
+                onClick={onBake}
+              >
+                Bake
+              </button>
+              <button
+                type="button"
+                className="element-action-button"
+                onClick={() => {
+                  if (!activeLayer) return;
 
-              <div className="element-actions">
-                <button
-                  type="button"
-                  className="element-action-button"
-                  onClick={onBake}
-                >
-                  Bake
-                </button>
-                <button
-                  type="button"
-                  className="element-action-button"
-                  onClick={() => {
-                    if (!activeLayer) return;
-
-                    deleteElements(
-                      activeLayer.id,
-                      selectedElements.map((element) => element.id),
-                    );
-                    // setSelectedElements([]);
-                  }}
-                >
-                  Delete
-                </button>
-              </div>
-            </section>
+                  deleteElements(
+                    activeLayer.id,
+                    selectedElements.map((element) => element.id),
+                  );
+                }}
+              >
+                Delete
+              </button>
+            </div>
           </div>
         )}
       </div>

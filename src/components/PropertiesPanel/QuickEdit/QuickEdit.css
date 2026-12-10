@@ -1,0 +1,208 @@
+.app .properties-panel .quick-edit {
+  position: relative;
+  flex: none;
+  z-index: 4;
+  border-bottom: 1px solid rgba(183, 199, 144, 0.14);
+  background: rgba(183, 199, 144, 0.045);
+  padding: 12px 14px;
+}
+
+/* Header */
+
+.quick-edit-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 9px;
+  color: #a4b09f;
+  font-weight: 650;
+  font-size: 10px;
+  letter-spacing: 0.035em;
+}
+
+.quick-edit-heading-dot {
+  color: #b5cf65;
+  font-size: 14px;
+  line-height: 0;
+}
+
+.quick-edit-heading-property {
+  color: #d3ddc8;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* Main control */
+
+.quick-edit-row {
+  display: flex;
+  position: relative;
+  align-items: stretch;
+  gap: 8px;
+  height: 34px;
+}
+
+.quick-edit-trigger {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease;
+  cursor: pointer;
+  border: 1px solid rgba(174, 205, 62, 0.3);
+  border-radius: 6px;
+  background: rgba(174, 205, 62, 0.09);
+  padding: 0;
+  width: 48px;
+  color: #b5cf65;
+}
+
+.quick-edit-trigger:hover,
+.quick-edit-trigger[aria-expanded="true"] {
+  border-color: rgba(174, 205, 62, 0.55);
+  background: rgba(174, 205, 62, 0.16);
+}
+
+/* Chevron animation */
+
+.quick-edit-chevron {
+  flex: none;
+  transform: rotate(0deg);
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.quick-edit-trigger[aria-expanded="true"] .quick-edit-chevron {
+  transform: rotate(180deg);
+}
+
+/* Value input */
+
+.quick-edit-value {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  border: 1px solid rgba(171, 189, 154, 0.23);
+  border-radius: 6px;
+  background: #141c18;
+  padding-right: 10px;
+  min-width: 0;
+}
+
+.quick-edit-value:focus-within {
+  border-color: #b5cf65;
+}
+
+.quick-edit-value input {
+  flex: 1;
+  outline: 0;
+  border: 0;
+  background: transparent;
+  padding: 0 10px;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  color: #e8ebdf;
+  font: inherit;
+  font-size: 12px;
+}
+
+.quick-edit-unit {
+  flex: none;
+  pointer-events: none;
+  color: #84917f;
+  font-size: 10px;
+}
+
+/* Vertical icon picker */
+
+.quick-edit-menu {
+  display: flex;
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  flex-direction: column;
+  gap: 4px;
+
+  transform: translateY(-8px) scaleY(0.94);
+  transform-origin: top center;
+  visibility: hidden;
+
+  /* Closed state */
+  opacity: 0;
+  z-index: 10;
+
+  transition:
+    opacity 180ms ease,
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 220ms;
+
+  box-sizing: border-box;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+
+  border: 1px solid rgba(183, 199, 144, 0.25);
+  border-radius: 6px;
+  background: #273128;
+  padding: 4px;
+  width: 48px;
+  max-height: min(330px, 55vh);
+
+  overflow-y: auto;
+  scrollbar-width: none;
+  pointer-events: none;
+}
+
+.quick-edit-menu.open {
+  transform: translateY(0) scaleY(1);
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Individual icon buttons */
+
+.quick-edit-option {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+  cursor: pointer;
+
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  padding: 0;
+
+  width: 100%;
+  height: 36px;
+  color: #aeb9a7;
+}
+
+.quick-edit-option:hover {
+  background: rgba(174, 205, 62, 0.1);
+  color: #d8eba2;
+}
+
+.quick-edit-option.active {
+  border-color: rgba(174, 205, 62, 0.25);
+  background: rgba(174, 205, 62, 0.12);
+  color: #b5cf65;
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-edit-chevron,
+  .quick-edit-menu,
+  .quick-edit-option,
+  .quick-edit-trigger {
+    transition: none;
+  }
+}

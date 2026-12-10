@@ -65,37 +65,41 @@ export function ColorPropertyWidget({
   const alphaIsMixed = alphaValue === undefined;
 
   return (
-    <div className="property-row property-row-single">
-      <label>color</label>
+    <>
+      <div className="property-row property-row-single">
+        <label>color</label>
 
-      <div className="color-input-wrapper">
-        <input
-          type="color"
-          value={colorValue ?? "#000000"}
-          onChange={(event) => {
-            const color = parseHexColor(event.target.value);
+        <div className="color-input-wrapper">
+          <input
+            type="color"
+            value={colorValue ?? "#000000"}
+            onChange={(event) => {
+              const color = parseHexColor(event.target.value);
 
-            updateProperty(propertyPath, color);
-          }}
-        />
+              updateProperty(propertyPath, color);
+            }}
+          />
 
-        {colorIsMixed && <div className="color-input-mixed-overlay"></div>}
+          {colorIsMixed && <div className="color-input-mixed-overlay" />}
+        </div>
       </div>
 
-      <input
-        type="number"
-        min={0}
-        max={1}
-        step={0.01}
-        value={alphaValue ?? ""}
-        placeholder={alphaIsMixed ? "--" : undefined}
-        onChange={(event) => {
-          if (event.target.value === "") return;
-          //   if (colorValue === undefined) return;
+      <div className="property-row property-row-single">
+        <label>opacity</label>
+        <input
+          type="number"
+          min={0}
+          max={1}
+          step={0.01}
+          value={alphaValue ?? ""}
+          placeholder={alphaIsMixed ? "--" : undefined}
+          onChange={(event) => {
+            if (event.target.value === "") return;
 
-          updateProperty([...propertyPath, "a"], Number(event.target.value));
-        }}
-      />
-    </div>
+            updateProperty([...propertyPath, "a"], Number(event.target.value));
+          }}
+        />
+      </div>
+    </>
   );
 }
