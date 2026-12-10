@@ -6,6 +6,7 @@ import * as PropertyWidget from "./PropertyWidget";
 import QuickEdit from "./QuickEdit/QuickEdit";
 import PropertySection from "./PropertySection/PropertySection";
 import { type Element } from "../../types/schema";
+import { useSmoothWheelScroll } from "../../hooks/useSmoothWheelScroll";
 
 function updatePropertyAtPath<T extends object>(
   object: T,
@@ -72,6 +73,8 @@ export default function PropertiesPanel({ onBake }: { onBake: () => void }) {
   //   (state) => state.setSelectedElements,
   // );
   const updateElements = useEditorStore((state) => state.updateElements);
+
+  const propertiesScrollRef = useSmoothWheelScroll<HTMLDivElement>("y");
 
   const masterPropertiesObject =
     SelectionProperties.buildMasterPropertiesObject(selectedElements);
@@ -296,7 +299,7 @@ export default function PropertiesPanel({ onBake }: { onBake: () => void }) {
         onUpdate={updateProperty}
       />
 
-      <div className="panel-body">
+      <div className="panel-body" ref={propertiesScrollRef}>
         {selectedElements.length === 0 ? (
           <span className="panel-empty">No elements selected</span>
         ) : (

@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { selectActiveEditor, useEditorStore } from "../../store/editorStore";
 import OverflowLabel from "../OverflowLabel/OverflowLabel";
+import { useSmoothWheelScroll } from "../../hooks/useSmoothWheelScroll";
 
 import "./EditorTabs.css";
 
@@ -18,6 +19,11 @@ export function EditorTabs() {
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState("");
+
+  const tabsScrollRef = useSmoothWheelScroll<HTMLDivElement>(
+    "x",
+    Boolean(activeEditor),
+  );
 
   if (!activeEditor) return null;
 
@@ -47,14 +53,7 @@ export function EditorTabs() {
   };
 
   return (
-    <div
-      className="editor-tabs"
-      onWheel={(e) => {
-        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-          e.currentTarget.scrollLeft += e.deltaY;
-        }
-      }}
-    >
+    <div className="editor-tabs" ref={tabsScrollRef}>
       {Object.values(editors).map((editor) => (
         <div
           key={editor.id}
