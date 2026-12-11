@@ -1,6 +1,6 @@
 import { useRef } from "react";
 
-import { selectActiveEditor,useEditorStore } from "./store/editorStore";
+import { selectActiveEditor, useEditorStore } from "./store/editorStore";
 
 import CanvasArea, {
   type CanvasAreaHandler,
@@ -12,7 +12,6 @@ import PropertiesPanel from "./components/PropertiesPanel/PropertiesPanel";
 import Topbar from "./components/Topbar/Topbar";
 
 import "./App.css";
-import "./styles/CompamentTheme.css";
 
 export default function App() {
   // artboardSize is null until initProject is called
