@@ -1,4 +1,6 @@
-import { type ReactNode,useId, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
+
+import "./PropertySection.css";
 
 type PropertySectionProps = {
   title: string;

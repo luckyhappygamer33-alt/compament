@@ -1,4 +1,4 @@
-import { selectActiveEditor,useEditorStore } from "../../store/editorStore";
+import { selectActiveEditor, useEditorStore } from "../../store/editorStore";
 
 import { useSmoothWheelScroll } from "../../hooks/useSmoothWheelScroll";
 
@@ -291,7 +291,7 @@ export default function PropertiesPanel({ onBake }: { onBake: () => void }) {
   }
 
   return (
-    <div className="properties-panel">
+    <div className="floating-panel properties-panel">
       <div className="panel-header">Properties</div>
 
       <QuickEdit

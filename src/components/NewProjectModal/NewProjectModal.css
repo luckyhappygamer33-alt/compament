@@ -1,4 +1,5 @@
-.modal-overlay {
+/* ── Modal overlay ── */
+.new-project-overlay {
   display: flex;
   position: fixed;
   justify-content: center;
@@ -9,7 +10,8 @@
   background: rgba(0, 0, 0, 0.7);
 }
 
-.modal {
+/* ── Modal container ── */
+.new-project-modal {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -24,7 +26,8 @@
   width: 380px;
 }
 
-.modal-title {
+/* ── Title and subtitle ── */
+.new-project-title {
   margin: -28px -28px 0;
   border-bottom: 1px solid rgba(183, 199, 144, 0.15);
   border-radius: 9px 9px 0 0;
@@ -37,21 +40,20 @@
   font-size: 14px;
 }
 
-.modal-subtitle {
+.new-project-subtitle {
   margin-top: -8px;
   color: var(--color-text-muted);
   font-size: 12px;
 }
 
 /* ---- Presets ---- */
-
-.presets {
+.new-project-presets {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 
-.preset-btn {
+.new-project-preset {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -67,35 +69,34 @@
   text-align: left;
 }
 
-.preset-btn:hover {
+.new-project-preset:hover {
   background: var(--color-hover);
 }
 
-.preset-btn.active {
+.new-project-preset.active {
   border-color: var(--color-accent);
   background: rgba(174, 205, 62, 0.09);
 }
 
-.preset-label {
+.new-project-preset-label {
   color: var(--color-text);
   font-weight: 500;
   font-size: 13px;
 }
 
-.preset-dims {
+.new-project-preset-dims {
   color: var(--color-text-muted);
   font-size: 11px;
 }
 
 /* ---- Custom inputs ---- */
-
-.custom-inputs {
+.new-project-inputs {
   display: flex;
   align-items: flex-end;
   gap: 10px;
 }
 
-.input-group {
+.new-project-input-group {
   display: flex;
   position: relative;
   flex: 1;
@@ -103,37 +104,36 @@
   gap: 5px;
 }
 
-.input-label {
+.new-project-input-label {
   color: var(--color-text-muted);
   font-size: 11px;
 }
 
-.dim-input {
+.new-project-dim-input {
   transition: border-color 0.1s;
   box-sizing: border-box;
   outline: none;
   border: 1px solid var(--color-border);
   border-radius: 5px;
   background: var(--color-bg);
-  padding: 0 8px;
-  padding-right: 35px;
+  padding: 0 35px 0 8px;
   width: 100%;
   height: 32px;
   color: var(--color-text);
   font-size: 13px;
 }
 
-.dim-input:focus {
+.new-project-dim-input:focus {
   border-color: var(--color-accent);
 }
 
 /* remove browser default number input arrows */
-.dim-input::-webkit-inner-spin-button,
-.dim-input::-webkit-outer-spin-button {
+.new-project-dim-input::-webkit-inner-spin-button,
+.new-project-dim-input::-webkit-outer-spin-button {
   -webkit-appearance: none;
 }
 
-.input-unit {
+.new-project-input-unit {
   display: flex;
   position: absolute;
   right: 10px;
@@ -147,7 +147,7 @@
   font-size: 11px;
 }
 
-.input-cross {
+.new-project-input-cross {
   display: grid;
   flex-shrink: 0;
   place-items: center;
@@ -162,8 +162,7 @@
 }
 
 /* ---- Confirm button ---- */
-
-.confirm-btn {
+.new-project-confirm {
   transition: opacity 0.1s;
   cursor: pointer;
   margin-top: 4px;
@@ -176,6 +175,6 @@
   font-size: 13px;
 }
 
-.confirm-btn:hover {
+.new-project-confirm:hover {
   opacity: 0.9;
 }

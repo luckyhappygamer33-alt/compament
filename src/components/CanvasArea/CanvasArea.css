@@ -1,60 +1,56 @@
+/* ── Workspace ── */
+
 .canvas-area {
   display: flex;
-  flex: 1;
+  position: absolute;
   flex-direction: column;
-  background: var(--color-bg);
+  inset: 0;
+  background-image:
+    radial-gradient(
+      circle at center,
+      rgba(162, 167, 193, 0.105) 0.7px,
+      transparent 1px
+    ),
+    radial-gradient(
+      ellipse at 50% 40%,
+      rgba(68, 61, 110, 0.085),
+      transparent 72%
+    );
+  background-size:
+    20px 20px,
+    100% 100%;
+  background-color: #11111c;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
   overflow: hidden;
 }
 
+/* ── Breadcrumb container ── */
+
 .canvas-breadcrumb-bar {
-  flex-shrink: 0;
-  background: var(--color-panel-alt);
-  height: 32px;
+  position: relative;
+  flex: 0 0 42px;
+  z-index: 12;
+  background: transparent;
 }
+
+/* ── Viewport ── */
 
 .canvas-viewport {
   display: flex;
   position: relative;
-  flex: 1;
+  flex: 1 1 auto;
   justify-content: center;
   align-items: center;
   overflow: hidden;
 }
 
-.editor-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.zoom-indicator {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  transition:
-    color 0.1s,
-    background 0.1s;
-  cursor: pointer;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  background: var(--color-panel);
-  padding: 3px 8px;
-  color: var(--color-text-muted);
-  font-size: 11px;
-  user-select: none;
-}
-
-.zoom-indicator:hover {
-  background: var(--color-hover);
-  color: var(--color-text);
-}
-
-.canvas-viewport {
-  position: relative;
-}
+/* ── Canvas layers ── */
 
 .editor-canvas,
 .overlay-canvas {
+  display: block;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -63,4 +59,30 @@
 
 .overlay-canvas {
   pointer-events: none;
+}
+
+/* ── Zoom indicator ── */
+
+.zoom-indicator {
+  position: absolute;
+  right: calc(var(--cmp-panel-width) + var(--cmp-panel-gap) + 32px);
+  bottom: 17px;
+  backdrop-filter: blur(12px);
+  transition:
+    color 0.1s,
+    background 0.1s;
+  cursor: pointer;
+  border: 1px solid rgba(183, 199, 144, 0.23);
+  border-radius: 7px;
+  background: rgba(32, 39, 33, 0.85);
+  padding: 6px 11px;
+  color: #afc39e;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.zoom-indicator:hover {
+  background: #303b31;
+  color: #e8eddd;
 }

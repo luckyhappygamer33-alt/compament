@@ -1,3 +1,4 @@
+/* ── Label container ── */
 .overflow-label {
   display: block;
   width: 100%;
@@ -12,6 +13,7 @@
   overflow: hidden;
 }
 
+/* ── Text content ── */
 .overflow-label-text {
   display: block;
   transform: translateX(0);
@@ -19,6 +21,7 @@
   white-space: nowrap;
 }
 
+/* ── Overflow animation ── */
 .overflow-label.overflowing:hover .overflow-label-text {
   animation: overflow-label-scroll 5.5s ease-in-out infinite;
 }
@@ -34,11 +37,5 @@
   45%,
   60% {
     transform: translateX(var(--overflow-offset));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .overflow-label.overflowing:hover .overflow-label-text {
-    animation: none;
   }
 }

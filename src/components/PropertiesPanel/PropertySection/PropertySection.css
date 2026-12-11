@@ -1,0 +1,121 @@
+/* ── Section container ── */
+.property-section {
+  min-width: 0;
+}
+
+.property-groups > .property-section:nth-child(odd) {
+  background: rgba(183, 199, 144, 0.055);
+}
+
+/* ── Section trigger ── */
+.property-section__trigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+
+  transition:
+    background 160ms ease,
+    color 160ms ease;
+
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 9px 10px;
+  width: 100%;
+  min-height: 36px;
+
+  color: #c6d1bc;
+  font: inherit;
+  font-weight: 650;
+  font-size: 11px;
+  text-align: left;
+  text-transform: capitalize;
+}
+
+.property-section__trigger:hover {
+  background: rgba(174, 205, 62, 0.07);
+  color: #e0ebc9;
+}
+
+.property-section__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.property-section__icon {
+  flex: none;
+  color: #b5cf65;
+}
+
+/* ── Chevron ── */
+.property-section__chevron {
+  flex: none;
+  order: 2;
+  transform: rotate(0deg);
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 160ms ease;
+  color: #8c9b82;
+}
+
+.property-section[data-open="false"]
+  > .property-section__trigger
+  .property-section__chevron {
+  transform: rotate(-90deg);
+}
+
+.property-section__trigger:hover .property-section__chevron {
+  color: #b5cf65;
+}
+
+/* ── Collapsible content ── */
+.property-section__content {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+
+  transition:
+    grid-template-rows 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 180ms ease;
+}
+
+.property-section[data-open="false"] > .property-section__content {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.property-section__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.property-section__body {
+  padding: 10px 12px 14px;
+}
+
+/* ── Nested sections ── */
+.property-section--nested > .property-section__trigger {
+  justify-content: flex-start;
+  padding: 3px 0;
+  min-height: 28px;
+  color: #ced9c2;
+}
+
+.property-section--nested > .property-section__trigger:hover {
+  background: transparent;
+  color: #e7efdf;
+}
+
+.property-section--nested
+  > .property-section__trigger
+  .property-section__chevron {
+  order: -1;
+}
+
+.property-section--nested
+  > .property-section__content
+  > .property-section__inner
+  > .property-section__body {
+  padding: 8px 0 12px;
+}

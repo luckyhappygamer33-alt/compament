@@ -1,52 +1,13 @@
-/* ── Panel shell ──────────────────────────────────────────── */
-
+/* ── Panel layout ── */
 .layers-panel {
-  display: flex;
-  flex: 1;
-  flex: 0 1 17%;
-  flex-direction: column;
-
-  border-bottom: 1px solid var(--color-border);
-  border-left: 1px solid var(--color-border);
-  background-color: var(--color-bg-panel);
-  min-width: 220px;
-  max-width: 360px;
-  min-height: 0;
-  overflow-x: hidden;
-
-  overflow-y: auto;
-
-  /* hide scrollbar */
-  scrollbar-width: none;
-  /* Firefox */
-  -ms-overflow-style: none;
-}
-
-.layers-panel::-webkit-scrollbar {
-  display: none;
-  /* Chrome/Safari/Edge */
+  right: var(--cmp-panel-gap);
 }
 
 .layers-panel .panel-header {
-  display: flex;
-  position: sticky;
-  top: 0;
-  flex-shrink: 0;
   justify-content: space-between;
-  align-items: center;
-  z-index: 10;
-  border-bottom: 1px solid var(--color-border);
-  background-color: var(--color-bg-panel);
-  padding: 0 12px;
-
-  height: 36px;
-  color: var(--color-text-muted);
-  font-weight: 600;
-  font-size: 11px;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
 }
 
+/* ── Add layer button ── */
 .add-layer-btn {
   display: flex;
   justify-content: center;
@@ -56,131 +17,146 @@
     color 0.1s;
   cursor: pointer;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
-  width: 20px;
-  height: 20px;
-  color: var(--color-text-muted);
-  font-size: 16px;
-  line-height: 1;
+  width: 27px;
+  height: 27px;
+  color: #b6c4a8;
 }
 
 .add-layer-btn:hover {
-  background: var(--color-hover);
-  color: var(--color-accent);
+  background: rgba(174, 205, 62, 0.12);
+  color: #bedc65;
 }
 
 /* ── Layer row ────────────────────────────────────────────── */
-
 .layer-row {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 8px;
-  transition: background 0.1s;
+  gap: 10px;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
   cursor: pointer;
-  border-bottom: 1px solid var(--color-border-light);
-  padding: 6px 8px;
+  border-bottom: 1px dashed rgba(174, 190, 153, 0.15);
+  border-left: 2px solid transparent;
+  background: transparent;
+  padding: 8px 11px;
+  min-height: 58px;
 }
 
 .layer-row:hover {
-  background: var(--color-hover);
+  background: rgba(164, 181, 151, 0.065);
 }
 
 .layer-row.active {
-  border-bottom-color: var(--color-accent-ring);
-  background: var(--color-accent-bg);
+  border-left-color: var(--color-accent);
+  background: var(--color-hover);
 }
 
 /* ── Thumbnail preview ────────────────────────────────────── */
-
 .layer-preview {
-  flex-shrink: 0;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  /* checkerboard — signals transparent content */
-  background-image:
-    linear-gradient(45deg, var(--color-border-light) 25%, transparent 25%),
-    linear-gradient(-45deg, var(--color-border-light) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, var(--color-border-light) 75%),
-    linear-gradient(-45deg, transparent 75%, var(--color-border-light) 75%);
-  background-position:
-    0 0,
-    0 4px,
-    4px -4px,
-    -4px 0;
-  background-size: 8px 8px;
-  background-color: var(--color-bg);
+  flex: none;
+  border: 1px solid rgba(190, 204, 165, 0.22);
+  border-radius: 6px;
+  background-image: conic-gradient(
+    #2a332c 25%,
+    #161d19 0 50%,
+    #2a332c 0 75%,
+    #161d19 0
+  );
+  background-size: 12px 12px;
+  background-color: #19201b;
   width: 36px;
   height: 36px;
 }
 
 .layer-row.active .layer-preview {
-  border-color: var(--color-accent-ring);
+  border-color: rgba(174, 205, 62, 0.53);
 }
 
-/* ── Layer info — two-row stack ───────────────────────────── */
+.layer-row[data-locked="true"] .layer-preview {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 6px,
+      rgba(195, 203, 170, 0.1) 6px,
+      rgba(195, 203, 170, 0.1) 7px
+    ),
+    conic-gradient(#2a332c 25%, #161d19 0 50%, #2a332c 0 75%, #161d19 0);
+}
 
+.layer-row[data-visible="false"] .layer-preview {
+  opacity: 0.48;
+}
+
+/* ── Layer information ── */
 .layer-info {
-  /* allow text truncation inside flex child */
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   min-width: 0;
 }
 
 .layer-name {
   overflow: hidden;
-  color: var(--color-text);
-  font-size: 12px;
-  line-height: 1;
+  color: #d3ddc8;
+  font-weight: 560;
+  font-size: 11px;
+  line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* ── Rename input ── */
 .layer-name-input {
-  box-sizing: border-box;
+  border: none;
+  border-radius: 0;
+  background: rgba(183, 199, 144, 0.06);
+  padding: 0 2px;
   width: 100%;
   min-width: 0;
-  font: inherit;
+  height: 18px;
+  color: #d3ddc8;
+  font-weight: 560;
+  font-size: 11px;
+  line-height: 1.35;
+  font-family: inherit;
 }
 
-/* ── Button group ─────────────────────────────────────────── */
-
+/* ── Layer action buttons ── */
 .layer-btn-group {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
+  gap: 2px;
 }
 
 .layer-btn-group button {
-  display: flex;
-  flex-shrink: 0;
-  justify-content: center;
-  align-items: center;
-  transition: color 0.1s;
+  display: grid;
+  flex: none;
+  place-items: center;
+  transition:
+    color 0.1s,
+    background 0.1s;
   cursor: pointer;
-  border: 0.5px solid var(--color-border);
-  border-right: none;
-  border-radius: 0;
-  background: var(--color-bg-inset);
-  width: 25px;
-  height: 25px;
-  color: var(--color-text-muted);
-}
-
-.layer-btn-group button:first-child {
-  border-radius: 3px 0 0 3px;
-}
-
-.layer-btn-group button:last-child {
-  border-right: 0.5px solid var(--color-border);
-  border-radius: 0 3px 3px 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  padding: 0;
+  width: 23px;
+  height: 23px;
+  color: #839180;
 }
 
 .layer-btn-group button:hover {
-  color: var(--color-text);
+  background: rgba(175, 194, 163, 0.1);
+  color: #e3e9d8;
 }
 
-.layer-btn-group button.btn-delete:hover {
-  color: #d46b6b;
+.layer-btn-group .btn-delete:hover {
+  background: rgba(199, 109, 102, 0.14);
+  color: #edaaa6;
 }

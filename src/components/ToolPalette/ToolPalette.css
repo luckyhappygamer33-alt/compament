@@ -1,5 +1,5 @@
-/* Canvas-local quick tool switcher; intentionally unobtrusive until used. */
-.canvas-viewport .tool-palette {
+/* ── Palette container ── */
+.tool-palette {
   display: flex;
   position: absolute;
   top: 10%;
@@ -9,14 +9,17 @@
   transform: translate(-50%, -4px);
   opacity: 0.27;
   z-index: 20;
+
   backdrop-filter: blur(18px);
   transition:
     opacity 160ms ease,
     transform 160ms ease,
     border-color 160ms ease;
+
   box-shadow:
     0 15px 40px rgba(0, 0, 0, 0.45),
     0 1px 0 rgba(255, 255, 255, 0.035) inset;
+
   border: 1px solid rgba(183, 199, 144, 0.26);
   border-radius: 12px;
   background: rgba(30, 37, 32, 0.95);
@@ -25,22 +28,25 @@
   user-select: none;
 }
 
-.canvas-viewport .tool-palette:hover,
-.canvas-viewport .tool-palette:focus-within {
+.tool-palette:hover,
+.tool-palette:focus-within {
   transform: translate(-50%, 0);
   opacity: 1;
   border-color: rgba(183, 199, 144, 0.45);
 }
 
-.canvas-viewport .tool-palette-button {
+/* ── Tool buttons ── */
+.tool-palette-button {
   display: grid;
   flex: none;
   place-items: center;
   appearance: none;
+
   transition:
     color 120ms ease,
     background 120ms ease,
     border-color 120ms ease;
+
   cursor: pointer;
   border: 1px solid transparent;
   border-radius: 7px;
@@ -51,23 +57,24 @@
   color: #a7b0a1;
 }
 
-.canvas-viewport .tool-palette-button:hover {
+.tool-palette-button:hover {
   background: #394435;
   color: #e8ebdf;
 }
 
-.canvas-viewport .tool-palette-button.active {
+.tool-palette-button.active {
   border-color: rgba(174, 205, 62, 0.28);
   background: rgba(174, 205, 62, 0.13);
   color: #bedb64;
 }
 
-.canvas-viewport .tool-palette-group-start {
+/* ── Tool group separator ── */
+.tool-palette-group-start {
   position: relative;
   margin-left: 9px;
 }
 
-.canvas-viewport .tool-palette-group-start::before {
+.tool-palette-group-start::before {
   position: absolute;
   top: 5px;
   left: -7px;
@@ -76,20 +83,9 @@
   content: "";
 }
 
-.canvas-viewport .tool-palette-button:focus-visible {
-  outline: 2px solid #aecd3e;
-  outline-offset: 2px;
-}
-
+/* ── Devices without hover ── */
 @media (hover: none) {
-  .canvas-viewport .tool-palette {
+  .tool-palette {
     opacity: 0.94;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .canvas-viewport .tool-palette,
-  .canvas-viewport .tool-palette-button {
-    transition: none;
   }
 }

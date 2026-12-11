@@ -1,83 +1,51 @@
 .topbar {
   display: flex;
+  position: relative;
   flex-shrink: 0;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-bg-panel);
-  padding: 0 12px;
+  z-index: 25;
+  border-bottom: 1px solid var(--color-border-light);
+  background: #141622;
+  padding: 0 18px;
   height: var(--topbar-height);
-}
-
-.topbar-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
 }
 
 .topbar-logo {
   color: var(--color-text);
-  font-weight: 600;
+  font-weight: 720;
   font-size: 14px;
-  letter-spacing: 0.5px;
+  letter-spacing: -0.035em;
 }
 
-.topbar-divider {
-  background: var(--color-border);
-  width: 1px;
-  height: 18px;
+.topbar-logo::before {
+  display: inline-block;
+  vertical-align: -1px;
+  transform: rotate(-12deg);
+  margin-right: 10px;
+  border: 2px solid var(--color-accent);
+  border-radius: 3px;
+  width: 10px;
+  height: 10px;
+  content: "";
 }
 
-.topbar-tools {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.tool-btn {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.topbar-export {
   transition:
     background 0.1s,
-    color 0.1s;
-  cursor: pointer;
-  border: none;
-  border-radius: 5px;
-  background: transparent;
-  width: 28px;
-  height: 28px;
-  color: var(--color-text-muted);
-  font-size: 12px;
-}
-
-.tool-btn:hover {
-  background: var(--color-hover);
-  color: var(--color-text);
-}
-
-.tool-btn.active {
-  background: var(--color-accent);
-  color: #fff;
-}
-
-.topbar-right {
-  display: flex;
-  align-items: center;
-}
-
-.export-btn {
-  transition: background 0.1s;
+    border-color 0.1s;
   cursor: pointer;
   border: 1px solid var(--color-border);
-  border-radius: 5px;
-  background: transparent;
-  padding: 0 14px;
-  height: 26px;
+  border-radius: 7px;
+  background: #252e28;
+  padding: 0 13px;
+  height: 30px;
   color: var(--color-text);
-  font-size: 12px;
+  font-weight: 580;
+  font-size: 11px;
 }
 
-.export-btn:hover {
-  background: var(--color-hover);
+.topbar-export:hover {
+  border-color: var(--color-accent-ring);
+  background: #354033;
 }
