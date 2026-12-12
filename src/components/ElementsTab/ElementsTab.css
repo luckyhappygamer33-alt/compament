@@ -1,0 +1,17 @@
+/* ── Element icon ── */
+.element-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--color-text-muted);
+}
+
+/* ── Empty state ── */
+.elements-tab-empty {
+  padding: 16px 12px;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  text-align: center;
+}

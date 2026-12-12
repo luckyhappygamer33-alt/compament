@@ -1,9 +1,5 @@
 /* ── Panel layout ── */
-.properties-panel {
-  left: var(--cmp-panel-gap);
-}
-
-.properties-panel .panel-empty {
+.properties-tab-empty {
   display: block;
   margin-top: 24px;
   color: #8b9789;

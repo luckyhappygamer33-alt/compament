@@ -39,13 +39,13 @@ export const selectActiveEditor = (state: EditorStore): Editor | null => {
   return state.editors[id] ?? null;
 };
 
+export type ElementStackDirection = "up" | "down";
 // ----------------------------------------------------------------
 // Store shape — state + actions defined together in one interface
 // ----------------------------------------------------------------
 
 interface EditorStore {
   // ---- STATE ----
-
   editors: Record<string, Editor>;
   activeEditorId: string | null;
 
@@ -59,6 +59,7 @@ interface EditorStore {
   setViewport: (changes: Partial<Viewport>) => void;
   setActiveEditor: (id: string) => void;
   setActiveTool: (tool: Tool) => void;
+
   //Layers
   addLayer: () => void;
   moveLayer: (id: string, direction: "up" | "down") => void;
@@ -83,6 +84,11 @@ interface EditorStore {
   deleteElement: (layerId: string, elementId: string) => void;
   deleteElements: (layerId: string, elementIds: string[]) => void;
   setSelectedElements: (ids: string[]) => void;
+  moveElement: (
+    layerId: string,
+    elementId: string,
+    direction: "up" | "down",
+  ) => void;
 }
 
 // ----------------------------------------------------------------
@@ -727,6 +733,51 @@ export const useEditorStore = create<EditorStore>()((set, get) => ({
           [editor.id]: {
             ...editor,
             selectionsByLayerId,
+          },
+        },
+      };
+    }),
+
+  moveElement: (layerId, elementId, direction) =>
+    set((state) => {
+      const editor = selectActiveEditor(state);
+      if (!editor) return state;
+
+      const layerIndex = editor.layers.findIndex(
+        (layer) => layer.id === layerId,
+      );
+
+      if (layerIndex === -1) return state;
+
+      const layer = editor.layers[layerIndex];
+
+      if (layer.locked || !layer.visible) return state;
+
+      const index = layer.elements.findIndex(
+        (element) => element.id === elementId,
+      );
+
+      if (index === -1) return state;
+
+      const swapIndex = direction === "up" ? index + 1 : index - 1;
+
+      if (swapIndex < 0 || swapIndex >= layer.elements.length) return state;
+
+      const elements = [...layer.elements];
+
+      const temp = elements[index];
+      elements[index] = elements[swapIndex];
+      elements[swapIndex] = temp;
+
+      const layers = [...editor.layers];
+      layers[layerIndex] = { ...layer, elements };
+
+      return {
+        editors: {
+          ...state.editors,
+          [editor.id]: {
+            ...editor,
+            layers,
           },
         },
       };

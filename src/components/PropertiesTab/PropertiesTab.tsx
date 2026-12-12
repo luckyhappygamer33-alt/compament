@@ -9,7 +9,7 @@ import * as PropertyWidget from "./PropertyWidget";
 import QuickEdit from "./QuickEdit/QuickEdit";
 import * as SelectionProperties from "./SelectionProperties";
 
-import "./PropertiesPanel.css";
+import "./PropertiesTab.css";
 
 function updatePropertyAtPath<T extends object>(
   object: T,
@@ -54,7 +54,7 @@ function updatePropertyAtPath<T extends object>(
   };
 }
 
-export default function PropertiesPanel({ onBake }: { onBake: () => void }) {
+export default function PropertiesTab({ onBake }: { onBake: () => void }) {
   //editor data
   const activeEditor = useEditorStore(selectActiveEditor);
   const layers = activeEditor?.layers ?? [];
@@ -291,9 +291,7 @@ export default function PropertiesPanel({ onBake }: { onBake: () => void }) {
   }
 
   return (
-    <div className="floating-panel properties-panel">
-      <div className="panel-header">Properties</div>
-
+    <>
       <QuickEdit
         masterPropertiesObject={masterPropertiesObject}
         resolvedPropertyStates={resolvedPropertyStates}
@@ -303,7 +301,7 @@ export default function PropertiesPanel({ onBake }: { onBake: () => void }) {
 
       <div className="panel-body" ref={propertiesScrollRef}>
         {selectedElements.length === 0 ? (
-          <span className="panel-empty">No elements selected</span>
+          <span className="properties-tab-empty">No elements selected</span>
         ) : (
           <div className="property-groups">
             {addProperties()}
@@ -334,6 +332,6 @@ export default function PropertiesPanel({ onBake }: { onBake: () => void }) {
           </div>
         )}
       </div>
-    </div>
+    </>
   );
 }

@@ -6,9 +6,12 @@ import CanvasArea, {
   type CanvasAreaHandler,
 } from "./components/CanvasArea/CanvasArea";
 import { EditorTabs } from "./components/EditorTab/EditorTabs";
-import LayersPanel from "./components/LayersPanel/LayersPanel";
+import ElementsTab from "./components/ElementsTab/ElementsTab";
+import LayersTab, { AddLayerButton } from "./components/LayersTab/LayersTab";
 import NewProjectModal from "./components/NewProjectModal/NewProjectModal";
-import PropertiesPanel from "./components/PropertiesPanel/PropertiesPanel";
+import Panel from "./components/Panel/Panel";
+import PropertiesTab from "./components/PropertiesTab/PropertiesTab";
+import TabContainer from "./components/TabContainer/TabContainer";
 import Topbar from "./components/Topbar/Topbar";
 
 import "./App.css";
@@ -35,9 +38,26 @@ export default function App() {
       <Topbar />
       <EditorTabs />
       <div className="app-body">
-        <PropertiesPanel onBake={() => canvasAreaRef.current?.handleBake()} />
+        <Panel side="left">
+          <TabContainer id="properties" label="Properties">
+            <PropertiesTab onBake={() => canvasAreaRef.current?.handleBake()} />
+          </TabContainer>
+        </Panel>
+
         <CanvasArea ref={canvasAreaRef} />
-        <LayersPanel />
+
+        <Panel side="right">
+          <TabContainer
+            id="layers"
+            label="Layers"
+            headerActions={<AddLayerButton />}
+            children={<LayersTab />}
+          ></TabContainer>
+
+          <TabContainer id="elements" label="Elements">
+            <ElementsTab />
+          </TabContainer>
+        </Panel>
       </div>
     </div>
   );

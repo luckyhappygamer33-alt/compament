@@ -1,0 +1,64 @@
+/* ── Positioning ── */
+.panel--left {
+  left: var(--cmp-panel-gap);
+}
+
+.panel--right {
+  right: var(--cmp-panel-gap);
+}
+
+/* ── Header ── */
+.panel-container-header {
+  justify-content: space-between;
+}
+
+.panel-header-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+/* ── Tab switcher ── */
+.panel-tabs {
+  display: flex;
+  flex: 1;
+  align-self: stretch;
+  gap: 12px;
+  min-width: 0;
+}
+
+.panel-tab {
+  display: flex;
+  position: relative;
+  align-items: center;
+
+  cursor: pointer;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+
+  color: var(--color-text-muted);
+  font: inherit;
+}
+
+.panel-tab:hover {
+  color: var(--color-text);
+}
+
+.panel-tab.active {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+/* ── Tab content ── */
+.panel-tab-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.panel-tab-content[hidden] {
+  display: none;
+}
