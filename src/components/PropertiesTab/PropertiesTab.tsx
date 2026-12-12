@@ -6,7 +6,7 @@ import { type Element } from "../../types/schema";
 import * as PropertyInput from "./PropertyInput";
 import PropertySection from "./PropertySection/PropertySection";
 import * as PropertyWidget from "./PropertyWidget";
-import QuickEdit from "./QuickEdit/QuickEdit";
+import QuickEditWidget from "./QuickEditWidget/QuickEditWidget";
 import * as SelectionProperties from "./SelectionProperties";
 
 import "./PropertiesTab.css";
@@ -292,7 +292,7 @@ export default function PropertiesTab({ onBake }: { onBake: () => void }) {
 
   return (
     <>
-      <QuickEdit
+      <QuickEditWidget
         masterPropertiesObject={masterPropertiesObject}
         resolvedPropertyStates={resolvedPropertyStates}
         selectedElementIds={selectedElementIds}

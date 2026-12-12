@@ -1,9 +1,9 @@
-import { type ReactNode,useState } from "react";
+import { type ReactNode, useState } from "react";
 
-import * as PropertyInput from "./../PropertyInput";
-import * as SelectionProperties from "./../SelectionProperties";
+import * as PropertyInput from "../PropertyInput";
+import * as SelectionProperties from "../SelectionProperties";
 
-import "./QuickEdit.css";
+import "./QuickEditWidget.css";
 
 type QuickKey = "x" | "y" | "width" | "height" | "rotation" | "opacity";
 
@@ -128,19 +128,19 @@ function resolveField(
   };
 }
 
-type QuickEditProps = {
+type QuickEditWidgetProps = {
   masterPropertiesObject: SelectionProperties.PropertyBranch;
   resolvedPropertyStates: Record<string, unknown>;
   selectedElementIds: string[];
   onUpdate: (path: string[], value: unknown) => void;
 };
 
-export default function QuickEdit({
+export default function QuickEditWidget({
   masterPropertiesObject,
   resolvedPropertyStates,
   selectedElementIds,
   onUpdate,
-}: QuickEditProps) {
+}: QuickEditWidgetProps) {
   const [selectedKey, setSelectedKey] = useState<QuickKey>("width");
   const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -164,21 +164,23 @@ export default function QuickEdit({
 
   return (
     <div
-      className="quick-edit"
+      className="quick-edit-widget"
       onKeyDown={(event) => {
         if (event.key === "Escape") setPickerOpen(false);
       }}
     >
-      <div className="quick-edit-heading">
+      <div className="quick-edit-widget-heading">
         <span>Quick Edit</span>
-        <span className="quick-edit-heading-dot">·</span>
-        <span className="quick-edit-heading-property">{activeField.label}</span>
+        <span className="quick-edit-widget-heading-dot">·</span>
+        <span className="quick-edit-widget-heading-property">
+          {activeField.label}
+        </span>
       </div>
 
-      <div className="quick-edit-row">
+      <div className="quick-edit-widget-row">
         <button
           type="button"
-          className="quick-edit-trigger"
+          className="quick-edit-widget-trigger"
           title="Choose property"
           aria-label={`Choose property, current: ${activeField.label}`}
           aria-expanded={pickerOpen}
@@ -187,7 +189,7 @@ export default function QuickEdit({
           <QuickIcon name={activeField.key} />
 
           <svg
-            className="quick-edit-chevron"
+            className="quick-edit-widget-chevron"
             width="12"
             height="12"
             viewBox="0 0 12 12"
@@ -202,7 +204,7 @@ export default function QuickEdit({
           </svg>
         </button>
 
-        <div className="quick-edit-value">
+        <div className="quick-edit-widget-value">
           <input
             aria-label={activeField.label}
             {...PropertyInput.getPropertyInput(
@@ -216,12 +218,12 @@ export default function QuickEdit({
           />
 
           {activeField.unit && (
-            <span className="quick-edit-unit">{activeField.unit}</span>
+            <span className="quick-edit-widget-unit">{activeField.unit}</span>
           )}
         </div>
 
         <div
-          className={`quick-edit-menu ${pickerOpen ? "open" : ""}`}
+          className={`quick-edit-widget-menu ${pickerOpen ? "open" : ""}`}
           role="group"
           aria-label="Quick properties"
           aria-hidden={!pickerOpen}
@@ -230,7 +232,7 @@ export default function QuickEdit({
             <button
               type="button"
               key={field.key}
-              className={`quick-edit-option ${
+              className={`quick-edit-widget-option ${
                 field.key === activeField.key ? "active" : ""
               }`}
               title={field.label}
