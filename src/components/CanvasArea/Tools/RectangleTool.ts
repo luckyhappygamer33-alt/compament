@@ -1,84 +1,47 @@
-import type { RefObject } from 'react'
+import { selectActiveEditor, useEditorStore } from "../../../store/editorStore";
+import { addElement } from "../../../store/elementStore";
 
-import { uid } from '../../../store/editorStore'
+import { uid } from "../../../utils/utils";
+import type { Tool } from "./Tool";
 
-import type { Element, RectangleElement } from '../../../types/schema'
-import type { CanvasContext } from '../CanvasTypes'
-import { beginElement, endElement } from '../Render/ElementRenderHelpers'
-import type { ElementTool } from './ElementTool'
+const RECTANGLE_SIZE = 100;
 
-interface RectangleToolRefs {
-    activeLayerIdRef: RefObject<string | null>
-    panRef: RefObject<{ x: number; y: number }>
-    zoomRef: RefObject<number>
-}
+export class RectangleTool implements Tool {
+  readonly type = "rectangle";
 
-const RECTANGLE_SIZE = 100
+  onClick(e: MouseEvent) {
+    const editor = selectActiveEditor(useEditorStore.getState());
+    if (!editor) return;
 
-interface RectangleToolActions {
-    addElement: (layerId: string, element: Element) => void
-}
+    const { activeLayerId, viewport } = editor;
+    if (!activeLayerId) return;
 
-export class RectangleTool implements ElementTool {
-    readonly type = 'rectangle'
+    const { pan, zoom } = viewport;
 
-    private refs: RectangleToolRefs
-    private actions: RectangleToolActions
+    const worldX = (e.offsetX - pan.x) / zoom;
+    const worldY = (e.offsetY - pan.y) / zoom;
+    const size = RECTANGLE_SIZE;
 
-    constructor(
-        refs: RectangleToolRefs,
-        actions: RectangleToolActions
-    ) {
-        this.refs = refs
-        this.actions = actions
-    }
-
-    onClick(e: MouseEvent) {
-        const layerId = this.refs.activeLayerIdRef.current
-        if (!layerId) return
-
-        const worldX = (e.offsetX - this.refs.panRef.current.x) / this.refs.zoomRef.current
-        const worldY = (e.offsetY - this.refs.panRef.current.y) / this.refs.zoomRef.current
-        const size = RECTANGLE_SIZE
-
-        this.actions.addElement(layerId, {
-            id: uid(),
-            type: 'rectangle',
-            position: {
-                x: worldX - size / 2,
-                y: worldY - size / 2
-            },
-            size: {
-                width: size,
-                height: size
-            },
-            rotation: 0,
-            cornerRadius: 0,
-            style: {
-                opacity: 1,
-                fill: {
-                    type: 'solid',
-                    color: { r: 74, g: 144, b: 217, a: 1 }
-                }
-            }
-        })
-    }
-
-    draw(
-        ctx: CanvasContext,
-        element: RectangleElement
-    ) {
-        beginElement(ctx, element)
-
-        ctx.beginPath()
-        ctx.roundRect(
-            element.position.x,
-            element.position.y,
-            element.size.width,
-            element.size.height,
-            element.cornerRadius)
-        ctx.fill()
-
-        endElement(ctx)
-    }
+    addElement(activeLayerId, {
+      id: uid(),
+      type: "rectangle",
+      position: {
+        x: worldX - size / 2,
+        y: worldY - size / 2,
+      },
+      size: {
+        width: size,
+        height: size,
+      },
+      rotation: 0,
+      cornerRadius: 0,
+      style: {
+        opacity: 1,
+        fill: {
+          type: "solid",
+          color: { r: 74, g: 144, b: 217, a: 1 },
+        },
+      },
+    });
+  }
 }

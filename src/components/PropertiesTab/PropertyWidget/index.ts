@@ -1,1 +1,0 @@
-export { getPropertyWidget } from './PropertyWidget'

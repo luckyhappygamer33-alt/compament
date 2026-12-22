@@ -1,0 +1,41 @@
+/* Tab container */
+.editor-tabs {
+  display: flex;
+  align-items: flex-end;
+  border-bottom: 1px solid #41483f;
+
+  padding: 6px 12px 0;
+
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-color: #41483f transparent;
+
+  scrollbar-width: thin;
+}
+
+/* New editor */
+.editor-tabs > button {
+  flex-shrink: 0;
+  cursor: pointer;
+  margin-bottom: 4px;
+  margin-left: 12px;
+
+  border: 1px dashed #41483f;
+  border-radius: 7px;
+
+  background: transparent;
+  padding: 0 12px;
+  height: 30px;
+
+  color: #a8b0a5;
+  font: inherit;
+  font-size: 12px;
+}
+
+.editor-tabs > button:hover {
+  background: #30382f;
+  color: #edf0e9;
+}

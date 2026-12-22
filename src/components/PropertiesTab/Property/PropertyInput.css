@@ -1,0 +1,35 @@
+.property-row input,
+.property-row select {
+  transition:
+    border-color 0.12s,
+    background 0.12s,
+    box-shadow 0.12s;
+
+  border: 1px solid rgba(171, 189, 154, 0.23);
+  border-radius: 6px;
+  background: #141c18;
+
+  padding: 0 9px;
+  width: 100%;
+  min-width: 0;
+  height: 29px;
+
+  color: #e8ebdf;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.property-row input:hover,
+.property-row select:hover {
+  border-color: rgba(189, 202, 166, 0.4);
+}
+
+.property-row input:focus,
+.property-row select:focus {
+  box-shadow: 0 0 0 3px rgba(174, 205, 62, 0.13);
+  border-color: var(--color-accent);
+}
+
+.property-row input:disabled {
+  opacity: 0.55;
+}

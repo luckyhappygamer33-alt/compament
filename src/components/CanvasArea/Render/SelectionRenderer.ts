@@ -1,9 +1,11 @@
+import type { Layer } from "../../../types/schema";
+import { degToRad } from "../../../utils/utils";
+import type { Handle, HandleType } from "../SelectionHandles";
 import {
-  degToRad,
   getHandlePositions,
   getRotateHandlePosition,
-} from "../CanvasHelpers";
-import type { Handle,HandleName } from "../CanvasTypes";
+  SELECTION_PADDING,
+} from "../SelectionHandles";
 
 interface Bounds {
   x: number;
@@ -21,7 +23,7 @@ interface SelectionDrawOptions {
   rotation?: number;
   handles?: boolean;
   rotateHandle?: boolean;
-  hoveredHandle?: HandleName | null;
+  hoveredHandle?: HandleType | null;
 }
 
 const SELECTION_COLOR = "#B5CF65";
@@ -42,13 +44,13 @@ export class SelectionRenderer {
     },
     padding: number,
     zoom: number,
-    hoveredHandle: HandleName | null,
+    hoveredHandle: HandleType | null,
   ): Handle[] {
     const handles = getHandlePositions(element, padding);
     const handleSize = HANDLE_SIZE / zoom;
 
     for (const handle of handles) {
-      const isHovered = hoveredHandle === handle.name;
+      const isHovered = hoveredHandle === handle.type;
       const finalHandleSize = isHovered
         ? handleSize * HANDLE_HOVER_SCALE
         : handleSize;
@@ -82,7 +84,7 @@ export class SelectionRenderer {
     },
     padding: number,
     zoom: number,
-    hoveredHandle: HandleName | null,
+    hoveredHandle: HandleType | null,
     nHandle: Handle,
   ) {
     const rotateHandle = getRotateHandlePosition(element, padding, zoom);
@@ -115,6 +117,51 @@ export class SelectionRenderer {
 
     ctx.fill();
     ctx.stroke();
+  }
+
+  draw(
+    ctx: CanvasRenderingContext2D,
+    layers: readonly Layer[],
+    selectedIds: readonly string[],
+    hoveredHandle: HandleType | null,
+    zoom: number,
+  ) {
+    const selectedSet = new Set(selectedIds);
+    const isSingle = selectedIds.length === 1;
+
+    for (const layer of layers) {
+      for (const element of layer.elements) {
+        if (!selectedSet.has(element.id)) continue;
+
+        const bounds = {
+          x: element.position.x,
+          y: element.position.y,
+          width: element.size.width,
+          height: element.size.height,
+        };
+
+        if (!isSingle) {
+          this.drawSelection(ctx, bounds, zoom, {
+            style: "solid",
+            color: SELECTION_HALO,
+            lineWidth: 3.5,
+            padding: SELECTION_PADDING,
+            rotation: element.rotation,
+          });
+        }
+
+        this.drawSelection(ctx, bounds, zoom, {
+          style: "solid",
+          color: SELECTION_COLOR,
+          lineWidth: 1.5,
+          padding: SELECTION_PADDING,
+          rotation: element.rotation,
+          handles: isSingle,
+          rotateHandle: isSingle,
+          hoveredHandle,
+        });
+      }
+    }
   }
 
   drawSelection(
@@ -192,7 +239,7 @@ export class SelectionRenderer {
       );
 
       if (rotateHandle) {
-        const nHandle = drawnHandles.find((h) => h.name === "n")!;
+        const nHandle = drawnHandles.find((h) => h.type === "n")!;
 
         this.drawRotateHandle(
           ctx,

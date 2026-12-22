@@ -1,11 +1,7 @@
-import { useRef } from "react";
-
 import { selectActiveEditor, useEditorStore } from "./store/editorStore";
 
-import CanvasArea, {
-  type CanvasAreaHandler,
-} from "./components/CanvasArea/CanvasArea";
-import { EditorTabs } from "./components/EditorTab/EditorTabs";
+import CanvasArea from "./components/CanvasArea/CanvasArea";
+import { EditorTabBar } from "./components/EditorTabBar/EditorTabBar";
 import ElementsTab from "./components/ElementsTab/ElementsTab";
 import LayersTab, { AddLayerButton } from "./components/LayersTab/LayersTab";
 import NewProjectModal from "./components/NewProjectModal/NewProjectModal";
@@ -28,23 +24,21 @@ export default function App() {
 
   const hasProject = activeEditor !== null;
 
-  const canvasAreaRef = useRef<CanvasAreaHandler>(null);
-
   return (
     <div className="app">
       {/* Modal sits on top of everything until a project is created */}
       {!hasProject && <NewProjectModal />}
 
       <Topbar />
-      <EditorTabs />
+      <EditorTabBar />
       <div className="app-body">
         <Panel side="left">
           <TabContainer id="properties" label="Properties">
-            <PropertiesTab onBake={() => canvasAreaRef.current?.handleBake()} />
+            <PropertiesTab />
           </TabContainer>
         </Panel>
 
-        <CanvasArea ref={canvasAreaRef} />
+        <CanvasArea />
 
         <Panel side="right">
           <TabContainer

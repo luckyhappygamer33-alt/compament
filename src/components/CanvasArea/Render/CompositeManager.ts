@@ -1,4 +1,5 @@
 import type { Layer, Size } from "../../../types/schema";
+import { bufferRegistry } from "../BufferRegistry";
 
 export class CompositeManager {
   private below: OffscreenCanvas | null = null;
@@ -8,6 +9,8 @@ export class CompositeManager {
   private lastArtboardSize: Size | null = null;
   private lastLayerRefsBelow: Layer[] = [];
   private lastLayerRefsAbove: Layer[] = [];
+
+  private lastBufferRevisions = new Map<string, number>();
 
   needsRebuild(
     layers: readonly Layer[],
@@ -31,6 +34,15 @@ export class CompositeManager {
     if (above.length !== this.lastLayerRefsAbove.length) return true;
     if (below.some((l, i) => l !== this.lastLayerRefsBelow[i])) return true;
     if (above.some((l, i) => l !== this.lastLayerRefsAbove[i])) return true;
+
+    for (const layer of layers) {
+      if (layer.id === activeLayerId) continue;
+
+      const currentRevision = bufferRegistry.getBufferRevision(layer.id);
+      const lastRevision = this.lastBufferRevisions.get(layer.id);
+
+      if (currentRevision !== lastRevision) return true;
+    }
 
     return false;
   }
@@ -67,6 +79,17 @@ export class CompositeManager {
     this.lastArtboardSize = artboardSize;
     this.lastLayerRefsBelow = layers.slice(activeIndex + 1);
     this.lastLayerRefsAbove = layers.slice(0, activeIndex);
+
+    this.lastBufferRevisions.clear();
+
+    for (const layer of layers) {
+      if (layer.id === activeLayerId) continue;
+
+      this.lastBufferRevisions.set(
+        layer.id,
+        bufferRegistry.getBufferRevision(layer.id),
+      );
+    }
   }
 
   getBelow(): OffscreenCanvas | null {

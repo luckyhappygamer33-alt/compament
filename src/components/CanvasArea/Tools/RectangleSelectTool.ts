@@ -1,42 +1,21 @@
-import type { RefObject } from "react";
+import { selectActiveEditor, useEditorStore } from "../../../store/editorStore";
+import { addElement } from "../../../store/elementStore";
 
-import { uid } from "../../../store/editorStore";
+import type { BaseElement, Viewport } from "../../../types/schema";
+import { degToRad } from "../../../utils/utils";
+import { extractPixels } from "../Operations/extractPixels";
+import type {
+  OverlayInteractionState,
+  SelectionBounds,
+} from "../OverlayInteractionState";
+import type { Tool } from "./Tool";
 
-import type { BaseElement,Element, Layer } from "../../../types/schema";
-import { getBuffer } from "../BufferRegistry";
-import { degToRad } from "../CanvasHelpers";
-import type { Renderer } from "../Render/Renderer";
-import type { SelectionRenderer } from "../Render/SelectionRenderer";
-import type { InteractionTool } from "./InteractionTool";
-
-interface RectangleSelectToolRefs {
-  zoomRef: RefObject<number>;
-  panRef: RefObject<{
-    x: number;
-    y: number;
-  }>;
-  layersRef: RefObject<readonly Layer[]>;
-  activeLayerIdRef: RefObject<string | null>;
-  rendererRef: RefObject<Renderer | null>;
-}
-
-interface RectangleSelectActions {
-  addElement: (layerId: string, element: Element) => void;
-}
-
-interface Selection {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-export class RectangleSelectTool implements InteractionTool {
-  readonly type = "restangleSelect";
+export class RectangleSelectTool implements Tool {
+  readonly type = "rectangleSelect";
 
   private canvas: HTMLCanvasElement;
-  private refs: RectangleSelectToolRefs;
-  private actions: RectangleSelectActions;
+
+  private readonly overlayInteractionState: OverlayInteractionState;
 
   private isSelecting = false;
 
@@ -50,40 +29,40 @@ export class RectangleSelectTool implements InteractionTool {
     y: 0,
   };
 
-  private selection: Selection | null = null;
-
   constructor(
     canvas: HTMLCanvasElement,
-    refs: RectangleSelectToolRefs,
-    actions: RectangleSelectActions,
+    overlayInteractionState: OverlayInteractionState,
   ) {
     this.canvas = canvas;
-    this.refs = refs;
-    this.actions = actions;
+    this.overlayInteractionState = overlayInteractionState;
   }
 
   onMouseDown(e: MouseEvent) {
-    const { x, y } = this.getWorldPosition(e);
+    const editor = selectActiveEditor(useEditorStore.getState());
+    if (!editor) return;
+    const { x, y } = this.getWorldPosition(e, editor.viewport);
 
     this.isSelecting = true;
 
     this.selectionStart = { x, y };
     this.selectionCurrent = { x, y };
 
-    this.selection = null;
+    this.overlayInteractionState.setMarquee(null);
   }
 
   onMouseMove(e: MouseEvent) {
     if (!this.isSelecting) return;
 
-    this.selectionCurrent = this.getWorldPosition(e);
+    const editor = selectActiveEditor(useEditorStore.getState());
+    if (!editor) return;
+
+    this.selectionCurrent = this.getWorldPosition(e, editor.viewport);
 
     const selection = this.getSelectionRect();
 
-    this.selection =
-      selection.width > 1 && selection.height > 1 ? selection : null;
-
-    this.refs.rendererRef.current?.requestFrame();
+    this.overlayInteractionState.setMarquee(
+      selection.width > 1 && selection.height > 1 ? selection : null,
+    );
   }
 
   onMouseUp() {
@@ -93,20 +72,20 @@ export class RectangleSelectTool implements InteractionTool {
 
     const selection = this.getSelectionRect();
 
-    this.selection = null;
-    this.refs.rendererRef.current?.requestFrame();
+    this.overlayInteractionState.setMarquee(null);
 
     if (selection.width < 1 || selection.height < 1) {
       return;
     }
 
-    const layerId = this.refs.activeLayerIdRef.current;
+    const editor = selectActiveEditor(useEditorStore.getState());
+    if (!editor) return;
 
-    if (!layerId) return;
+    const { activeLayerId, layers } = editor;
 
-    const activeLayer = this.refs.layersRef.current.find(
-      (layer) => layer.id === layerId,
-    );
+    if (!activeLayerId) return;
+
+    const activeLayer = layers.find((layer) => layer.id === activeLayerId);
 
     if (!activeLayer) return;
 
@@ -116,7 +95,7 @@ export class RectangleSelectTool implements InteractionTool {
 
     if (hasOverlap) return;
 
-    this.extractPixels(layerId, selection);
+    extractPixels(activeLayerId, selection, addElement);
   }
 
   onClick(_e: MouseEvent) {
@@ -124,36 +103,17 @@ export class RectangleSelectTool implements InteractionTool {
     // not click.
   }
 
-  draw(
-    ctx: CanvasRenderingContext2D,
-    layers: Layer[],
-    zoom: number,
-    selectionRenderer: SelectionRenderer,
-  ) {
-    if (!this.selection) return;
-
-    selectionRenderer.drawSelection(ctx, this.selection, zoom, {
-      style: "dashed",
-      color: "#ceff1a",
-      lineWidth: 1.5,
-      fill: "rgba(206, 255, 26, 0.08)",
-    });
-  }
-
-  private getWorldPosition(e: MouseEvent) {
-    const selection = this.canvas.getBoundingClientRect();
+  private getWorldPosition(e: MouseEvent, viewport: Viewport) {
+    const rect = this.canvas.getBoundingClientRect();
+    const { pan, zoom } = viewport;
 
     return {
-      x:
-        (e.clientX - selection.left - this.refs.panRef.current.x) /
-        this.refs.zoomRef.current,
-      y:
-        (e.clientY - selection.top - this.refs.panRef.current.y) /
-        this.refs.zoomRef.current,
+      x: (e.clientX - rect.left - pan.x) / zoom,
+      y: (e.clientY - rect.top - pan.y) / zoom,
     };
   }
 
-  private getSelectionRect(): Selection {
+  private getSelectionRect(): SelectionBounds {
     const x = Math.min(this.selectionStart.x, this.selectionCurrent.x);
 
     const y = Math.min(this.selectionStart.y, this.selectionCurrent.y);
@@ -171,7 +131,7 @@ export class RectangleSelectTool implements InteractionTool {
   }
 
   private selectionOverlapsElement(
-    selection: Selection,
+    selection: SelectionBounds,
     element: BaseElement,
   ): boolean {
     const centerX = element.position.x + element.size.width / 2;
@@ -192,62 +152,5 @@ export class RectangleSelectTool implements InteractionTool {
       selection.y + selection.height < centerY - boundingBoxHalfHeight ||
       selection.y > centerY + boundingBoxHalfHeight
     );
-  }
-
-  private extractPixels(layerId: string, selection: Selection) {
-    const buffer = getBuffer(layerId);
-    if (!buffer) return;
-
-    const bufferCtx = buffer.getContext("2d");
-
-    if (!bufferCtx) return;
-
-    const imageData = bufferCtx.getImageData(
-      Math.floor(selection.x),
-      Math.floor(selection.y),
-      Math.ceil(selection.width),
-      Math.ceil(selection.height),
-    );
-
-    bufferCtx.clearRect(
-      selection.x,
-      selection.y,
-      selection.width,
-      selection.height,
-    );
-
-    const tempCanvas = document.createElement("canvas");
-
-    tempCanvas.width = Math.ceil(selection.width);
-
-    tempCanvas.height = Math.ceil(selection.height);
-
-    const tempCtx = tempCanvas.getContext("2d");
-
-    if (!tempCtx) return;
-
-    tempCtx.putImageData(imageData, 0, 0);
-
-    const src = tempCanvas.toDataURL("image/png");
-
-    this.actions.addElement(layerId, {
-      id: uid(),
-      type: "image",
-      src,
-      position: {
-        x: selection.x,
-        y: selection.y,
-      },
-      size: {
-        width: selection.width,
-        height: selection.height,
-      },
-      rotation: 0,
-      style: {
-        opacity: 1,
-      },
-    });
-
-    this.refs.rendererRef.current?.requestFrame();
   }
 }

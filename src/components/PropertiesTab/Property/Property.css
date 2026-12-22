@@ -1,0 +1,28 @@
+/* Property groups */
+.property-fields,
+.property-flat-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.property-flat-group {
+  min-width: 0;
+}
+
+/* Property rows */
+.property-row {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 16px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.property-row-single {
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+}
+
+.property-row label {
+  color: #a4af9f;
+  font-size: 11px;
+}

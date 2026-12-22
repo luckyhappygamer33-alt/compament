@@ -1,85 +1,66 @@
-import type { RefObject } from 'react'
+import { selectActiveEditor, useEditorStore } from "../../../store/editorStore";
 
-import { getBuffer } from '../BufferRegistry'
-import type { Renderer } from '../Render/Renderer'
-import type { DrawingTool } from './DrawingTool'
+import type { Viewport } from "../../../types/schema";
+import { paintStroke } from "../Operations/paintStroke";
+import type { Tool } from "./Tool";
 
-interface BrushToolRefs {
-    zoomRef: RefObject<number>
-    panRef: RefObject<{ x: number, y: number }>
-    activeLayerIdRef: RefObject<string | null>
-    rendererRef: RefObject<Renderer | null>
-}
+export class BrushTool implements Tool {
+  readonly type = "brush";
 
-export class BrushTool implements DrawingTool {
-    readonly type = 'brush'
+  private canvas: HTMLCanvasElement;
 
-    private canvas: HTMLCanvasElement
-    private refs: BrushToolRefs
+  private isDrawing = false;
+  private lastBrushPos = { x: 0, y: 0 };
 
-    private isDrawing = false
-    private lastBrushPos = { x: 0, y: 0 }
+  constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas;
+  }
 
-    constructor(
-        canvas: HTMLCanvasElement,
-        refs: BrushToolRefs
-    ) {
-        this.canvas = canvas
-        this.refs = refs
-    }
+  onMouseDown(e: MouseEvent) {
+    const editor = selectActiveEditor(useEditorStore.getState());
+    if (!editor) return;
 
-    onMouseDown(e: MouseEvent) {
-        const rect = this.canvas.getBoundingClientRect()
-        const worldX = (e.clientX - rect.left - this.refs.panRef.current.x) / this.refs.zoomRef.current
-        const worldY = (e.clientY - rect.top - this.refs.panRef.current.y) / this.refs.zoomRef.current
+    this.isDrawing = true;
+    this.lastBrushPos = this.getWorldPosition(e, editor.viewport);
+  }
 
-        this.isDrawing = true
-        this.lastBrushPos = {
-            x: worldX,
-            y: worldY
-        }
-    }
+  onMouseMove(e: MouseEvent) {
+    if (!this.isDrawing) return;
 
-    onMouseMove(e: MouseEvent) {
-        if (!this.isDrawing) return
+    const editor = selectActiveEditor(useEditorStore.getState());
+    if (!editor) return;
 
-        const layerId = this.refs.activeLayerIdRef.current
-        if (!layerId) return
+    const { activeLayerId, viewport } = editor;
+    if (!activeLayerId) return;
 
-        const buffer = getBuffer(layerId)
-        if (!buffer) return
+    const currentBrushPos = this.getWorldPosition(e, viewport);
 
-        const bufCtx = buffer.getContext('2d')
-        if (!bufCtx) return
+    const success = paintStroke(
+      activeLayerId,
+      this.lastBrushPos,
+      currentBrushPos,
+      {
+        color: "#000000",
+        width: 8,
+      },
+    );
 
-        const rect = this.canvas.getBoundingClientRect()
+    if (!success) return;
 
-        const worldX = (e.clientX - rect.left - this.refs.panRef.current.x) / this.refs.zoomRef.current
-        const worldY = (e.clientY - rect.top - this.refs.panRef.current.y) / this.refs.zoomRef.current
+    this.lastBrushPos = currentBrushPos;
+  }
 
-        bufCtx.strokeStyle = '#000000'
-        bufCtx.lineWidth = 8
-        bufCtx.lineCap = 'round'
-        bufCtx.lineJoin = 'round'
+  onMouseUp() {
+    this.isDrawing = false;
+  }
 
-        bufCtx.beginPath()
-        bufCtx.moveTo(
-            this.lastBrushPos.x,
-            this.lastBrushPos.y
-        )
+  private getWorldPosition(e: MouseEvent, viewport: Viewport) {
+    const rect = this.canvas.getBoundingClientRect();
+    const { pan, zoom } = viewport;
 
-        bufCtx.lineTo(worldX, worldY)
-        bufCtx.stroke()
-
-        this.lastBrushPos = {
-            x: worldX,
-            y: worldY
-        }
-
-        this.refs.rendererRef.current?.requestFrame()
-    }
-
-    onMouseUp() {
-        this.isDrawing = false
-    }
+    return {
+      x: (e.clientX - rect.left - pan.x) / zoom,
+      y: (e.clientY - rect.top - pan.y) / zoom,
+    };
+  }
 }

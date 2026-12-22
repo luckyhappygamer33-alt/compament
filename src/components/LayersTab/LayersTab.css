@@ -35,6 +35,7 @@
   background-color: #19201b;
   width: 36px;
   height: 36px;
+  overflow: hidden;
 }
 
 .layer-preview[data-active="true"] {

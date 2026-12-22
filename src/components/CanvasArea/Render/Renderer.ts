@@ -1,60 +1,65 @@
-import { type RefObject } from "react";
+import { selectActiveEditor, useEditorStore } from "../../../store/editorStore";
+import { selectActiveSelection } from "../../../store/elementStore";
 
-import type { Element,Layer, Size } from "../../../types/schema";
-import { getBuffer } from "../BufferRegistry";
-import type { CanvasContext,HandleName } from "../CanvasTypes";
-import type { ElementTool } from "../Tools/ElementTool";
-import type { InteractionTool } from "../Tools/InteractionTool";
-import { CompositeManager } from "./CompositeManager";
+import { bufferRegistry } from "../BufferRegistry";
+import type { OverlayInteractionState } from "../OverlayInteractionState";
+import { EditorRenderer } from "./EditorRenderer";
+import type { ElementRenderer } from "./ElementRenderer";
 import { OverlayRenderer } from "./OverlayRenderer";
-import { SelectionRenderer } from "./SelectionRenderer";
 
 declare global {
   interface Window {
-    __renderer: Renderer;
+    __renderer?: Renderer;
   }
 }
 
-interface RendererRefs {
-  panRef: RefObject<{ x: number; y: number }>;
-  zoomRef: RefObject<number>;
-  artboardSizeRef: RefObject<Size | null>;
-  layersRef: RefObject<readonly Layer[]>;
-  hoveredHandleRef: RefObject<HandleName | null>;
-  activeLayerIdRef: RefObject<string | null>;
-}
-
 export class Renderer {
-  private canvas: HTMLCanvasElement;
-  private refs: RendererRefs;
-  private ctx: CanvasRenderingContext2D;
   private rafId: number | null = null;
+  private disposed = false;
 
-  private composite = new CompositeManager();
-
+  private editorRenderer: EditorRenderer;
   private overlayRenderer: OverlayRenderer;
-  private selectionRenderer = new SelectionRenderer();
 
-  private elementTool: ElementTool;
-  private interactionTool: InteractionTool;
+  private readonly overlayInteractionState: OverlayInteractionState;
+
+  private readonly removeImageListener: () => void;
+  private readonly removeBufferListener: () => void;
+  private readonly removeInteractionListener: () => void;
+  private readonly removeEditorStoreListener: () => void;
 
   constructor(
     canvas: HTMLCanvasElement,
     overlayCanvas: HTMLCanvasElement,
-    refs: RendererRefs,
-    elementTool: ElementTool,
-    interactionTool: InteractionTool,
+    elementRenderer: ElementRenderer,
+    overlayInteractionState: OverlayInteractionState,
   ) {
-    this.canvas = canvas;
-    this.refs = refs;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Canvas 2D context (HTML canvas) not available");
-    this.ctx = ctx;
+    this.overlayInteractionState = overlayInteractionState;
 
+    this.editorRenderer = new EditorRenderer(canvas, elementRenderer);
     this.overlayRenderer = new OverlayRenderer(overlayCanvas);
 
-    this.elementTool = elementTool;
-    this.interactionTool = interactionTool;
+    //subscriptions
+    this.removeImageListener = elementRenderer.addChangeListener(() =>
+      this.requestFrame(),
+    );
+    this.removeBufferListener = bufferRegistry.addChangeListener(() =>
+      this.requestFrame(),
+    );
+    this.removeInteractionListener = overlayInteractionState.addChangeListener(
+      () => {
+        this.requestFrame();
+      },
+    );
+    this.removeEditorStoreListener = useEditorStore.subscribe(
+      (state, previousState) => {
+        const editor = selectActiveEditor(state);
+        const previousEditor = selectActiveEditor(previousState);
+
+        if (editor !== previousEditor) {
+          this.requestFrame();
+        }
+      },
+    );
 
     window.__renderer = this;
   }
@@ -63,124 +68,59 @@ export class Renderer {
     this.overlayRenderer.resize(width, height);
   }
 
-  private drawSelections(
-    ctx: CanvasRenderingContext2D,
-    layers: readonly Layer[],
-    zoom: number,
-    selectionRenderer: SelectionRenderer,
-  ) {
-    this.interactionTool.draw(ctx, layers, zoom, selectionRenderer);
-  }
-
-  private drawElement(ctx: CanvasContext, element: Element) {
-    this.elementTool.draw(ctx, element);
-  }
-
-  private drawLayer = (ctx: CanvasContext, layer: Layer) => {
-    const buffer = getBuffer(layer.id);
-
-    if (buffer) {
-      ctx.drawImage(buffer, 0, 0);
-    }
-
-    for (const element of layer.elements) {
-      this.drawElement(ctx, element);
-    }
-  };
-
-  private drawCanvas(
-    ctx: CanvasRenderingContext2D,
-    layers: readonly Layer[],
-    activeLayerId: string | null,
-    artboardSize: Size,
-    zoom: number,
-    selectionRenderer: SelectionRenderer,
-  ) {
-    const activeLayer = layers.find((l) => l.id === activeLayerId);
-
-    // Only rebuild composite when something in the background actually changed.
-    if (this.composite.needsRebuild(layers, activeLayerId, artboardSize)) {
-      this.composite.rebuild(
-        layers,
-        activeLayerId,
-        artboardSize,
-        this.drawLayer,
-      );
-    }
-
-    const below = this.composite.getBelow();
-    const above = this.composite.getAbove();
-
-    // 1. layers below active
-    if (below) ctx.drawImage(below, 0, 0);
-
-    // 2. Active layer — always fresh so in-progress edits are visible immediately
-    if (activeLayer?.visible) this.drawLayer(ctx, activeLayer);
-
-    // 3. layers above active
-    if (above) ctx.drawImage(above, 0, 0);
-
-    this.drawSelections(ctx, layers, zoom, selectionRenderer);
-  }
-
   drawFrame() {
-    this.overlayRenderer.recordFrame();
+    const state = useEditorStore.getState();
 
-    const { panRef, zoomRef, artboardSizeRef, layersRef, activeLayerIdRef } =
-      this.refs;
-    const artboardSize = artboardSizeRef.current;
+    const editor = selectActiveEditor(state);
+    if (!editor) return;
+
+    const { viewport, artboardSize, layers, activeLayerId, activeTool } =
+      editor;
     if (!artboardSize) return;
 
-    const layers = layersRef.current;
-    const activeLayerId = activeLayerIdRef.current;
-    const zoom = zoomRef.current;
-    const ctx = this.ctx;
+    const selectedElementIds = selectActiveSelection(state);
 
-    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    ctx.resetTransform();
-
-    ctx.save();
-    ctx.translate(panRef.current.x, panRef.current.y);
-    ctx.scale(zoom, zoom);
-
-    ctx.shadowColor = "rgba(0, 0, 0, 0.4)";
-    ctx.shadowBlur = 20 / zoom;
-
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, artboardSize.width, artboardSize.height);
-
-    ctx.shadowColor = "transparent";
-    ctx.shadowBlur = 0;
-
-    this.drawCanvas(
-      ctx,
+    this.editorRenderer.drawFrame(
       layers,
       activeLayerId,
       artboardSize,
-      zoom,
-      this.selectionRenderer,
+      viewport,
     );
 
-    ctx.restore();
+    this.overlayRenderer.recordFrame();
+
+    this.overlayRenderer.drawFrame(
+      layers,
+      viewport,
+      activeTool,
+      selectedElementIds,
+      this.overlayInteractionState,
+    );
   }
 
   requestFrame() {
-    if (this.rafId !== null) return; // already scheduled
+    if (this.disposed || this.rafId !== null) return; // already scheduled
     this.rafId = requestAnimationFrame(() => {
       this.rafId = null;
       this.drawFrame();
     });
   }
 
-  bakeElement(layerId: string, element: Element): void {
-    const buffer = getBuffer(layerId);
+  dispose() {
+    this.disposed = true;
 
-    if (!buffer) return;
+    this.removeImageListener();
+    this.removeBufferListener();
+    this.removeInteractionListener();
+    this.removeEditorStoreListener();
 
-    const ctx = buffer.getContext("2d");
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
 
-    if (!ctx) return;
-
-    this.drawElement(ctx, element);
+    if (window.__renderer === this) {
+      delete window.__renderer;
+    }
   }
 }

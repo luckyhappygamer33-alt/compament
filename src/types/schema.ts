@@ -1,5 +1,5 @@
 // ============================================================
-// PRIMITIVES — building blocks used throughout
+// PRIMITIVES
 // ============================================================
 
 type ID = string;
@@ -66,18 +66,10 @@ export interface ImageElement extends BaseElement {
 export type Element = RectangleElement | EllipseElement | ImageElement;
 
 // ============================================================
-// LAYER — the structural slot that holds elements
+// EDITOR & LAYER TYPES
 // ============================================================
 
-export interface Layer {
-  id: ID;
-  name: string;
-  visible: boolean;
-  locked: boolean;
-  elements: Element[]; // all elements in this layer
-}
-
-export type Tool =
+export type ToolType =
   | "select"
   | "rectangle"
   | "ellipse"
@@ -99,5 +91,13 @@ export interface Editor {
   activeLayerId: ID;
   selectionsByLayerId: Record<ID, ID[]>;
   rootElementId: ID | null;
-  activeTool: Tool;
+  activeTool: ToolType;
+}
+
+export interface Layer {
+  id: ID;
+  name: string;
+  visible: boolean;
+  locked: boolean;
+  elements: Element[]; // all elements in this layer
 }

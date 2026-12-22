@@ -1,15 +1,29 @@
+import { useEffect } from "react";
+
 import { selectActiveEditor, useEditorStore } from "../../store/editorStore";
+import {
+  deleteElements,
+  selectActiveSelection,
+  updateElements,
+} from "../../store/elementStore";
+import {
+  clearDrafts,
+  useSelectionDraftStore,
+} from "../../store/selectionDraftStore";
 
 import { useSmoothWheelScroll } from "../../hooks/useSmoothWheelScroll";
 
 import { type Element } from "../../types/schema";
-import * as PropertyInput from "./PropertyInput";
+import { bakeElements } from "../CanvasArea/Operations/bakeElements";
+import { Property } from "./Property/Property";
 import PropertySection from "./PropertySection/PropertySection";
-import * as PropertyWidget from "./PropertyWidget";
 import QuickEditWidget from "./QuickEditWidget/QuickEditWidget";
-import * as SelectionProperties from "./SelectionProperties";
+import { collectSelectionProperties } from "./SelectionProperties";
 
 import "./PropertiesTab.css";
+
+const BASIC_KEYS = ["id", "type", "source"];
+const GEOMETRY_KEYS = ["rotation", "cornerRadius"];
 
 function updatePropertyAtPath<T extends object>(
   object: T,
@@ -54,215 +68,33 @@ function updatePropertyAtPath<T extends object>(
   };
 }
 
-export default function PropertiesTab({ onBake }: { onBake: () => void }) {
+export default function PropertiesTab() {
   //editor data
   const activeEditor = useEditorStore(selectActiveEditor);
-  const layers = activeEditor?.layers ?? [];
-  const activeLayerId = activeEditor?.activeLayerId ?? null;
-  const selectedElementIds = activeEditor
-    ? (activeEditor.selectionsByLayerId[activeEditor.activeLayerId] ?? [])
-    : [];
+  const selectedElementIds = useEditorStore(selectActiveSelection);
 
   //derived data
-  const activeLayer = layers.find((layer) => layer.id === activeLayerId);
+  const activeLayer = activeEditor?.layers.find(
+    (layer) => layer.id === activeEditor.activeLayerId,
+  );
+
   const selectedElements =
     activeLayer?.elements.filter((element) =>
       selectedElementIds.includes(element.id),
     ) ?? [];
 
-  //store actions
-  const deleteElements = useEditorStore((state) => state.deleteElements);
-  // const setSelectedElements = useEditorStore(
-  //   (state) => state.setSelectedElements,
-  // );
-  const updateElements = useEditorStore((state) => state.updateElements);
-
   const propertiesScrollRef = useSmoothWheelScroll<HTMLDivElement>("y");
 
-  const masterPropertiesObject =
-    SelectionProperties.buildMasterPropertiesObject(selectedElements);
-  const resolvedPropertyStates =
-    SelectionProperties.resolveSelectionPropertyStates(
-      selectedElements,
-      masterPropertiesObject,
-    );
+  const selectionProperties = collectSelectionProperties(selectedElements);
 
-  PropertyInput.useSelectionDraftSync(
-    selectedElementIds,
-    resolvedPropertyStates,
-  );
+  useSelectionDraftStore((state) => state.drafts);
 
-  function addProperty(
-    property: string,
-    propertyState: SelectionProperties.PropertyState<unknown>,
-    propertyPath: string[],
-    inputValueType: string,
-  ) {
-    return (
-      <div className="property-row property-row-single" key={property}>
-        <label>{property}</label>
-        <input
-          {...PropertyInput.getPropertyInput(
-            property,
-            propertyPath,
-            propertyState,
-            inputValueType,
-            selectedElementIds,
-            (newValue) => {
-              updateProperty(propertyPath, newValue);
-            },
-          )}
-        />
-      </div>
-    );
-  }
+  const selectionKey = selectedElementIds.join("|");
+  const propertyKey = JSON.stringify(selectionProperties);
 
-  function addPropertiesLevel(
-    propertiesStatesLevel: Record<string, unknown>,
-    currentPath: string[],
-    masterLevel: SelectionProperties.PropertyBranch,
-  ) {
-    ///temp for rotation and cornerRadius properties
-    const geometryKeys = ["rotation", "cornerRadius"];
-    const firstGeometryKey =
-      currentPath.length === 0
-        ? geometryKeys.find((key) => key in propertiesStatesLevel)
-        : undefined;
-    ///temp
-    const basicKeys = ["id", "type", "source"];
-
-    const firstBasicKey =
-      currentPath.length === 0
-        ? basicKeys.find((key) => key in propertiesStatesLevel)
-        : undefined;
-    return Object.entries(propertiesStatesLevel).map(([property, value]) => {
-      if (currentPath.length === 0 && basicKeys.includes(property)) {
-        if (property !== firstBasicKey) return null;
-
-        return (
-          <section key="basic" className="property-basic-section">
-            <div className="property-basic-section__title">
-              Basic Properties
-            </div>
-
-            <div className="property-basic-section__body">
-              {basicKeys.map((key) => {
-                const state = propertiesStatesLevel[key];
-                const type = masterLevel[key];
-
-                if (
-                  typeof type !== "string" ||
-                  typeof state !== "object" ||
-                  state === null
-                ) {
-                  return null;
-                }
-
-                return addProperty(
-                  key,
-                  state as SelectionProperties.PropertyState<unknown>,
-                  [key],
-                  type,
-                );
-              })}
-            </div>
-          </section>
-        );
-      }
-      ///temp for rotation and cornerRadius properties
-      if (currentPath.length === 0 && geometryKeys.includes(property)) {
-        if (property !== firstGeometryKey) return null;
-
-        return (
-          <PropertySection key="geometry" title="Geometry">
-            {geometryKeys.map((key) => {
-              const state = propertiesStatesLevel[key];
-              const type = masterLevel[key];
-
-              if (typeof type !== "string" || !state) return null;
-
-              return addProperty(
-                key,
-                state as SelectionProperties.PropertyState<unknown>,
-                [key],
-                type,
-              );
-            })}
-          </PropertySection>
-        );
-      }
-      ///temp
-      if (typeof value !== "object" || value == null) return null;
-
-      const node = masterLevel[property];
-      if (!node) return null;
-
-      const propertyPath = [...currentPath, property];
-      const nested = currentPath.length > 0;
-
-      const propertyWidget = PropertyWidget.getPropertyWidget(
-        propertyPath,
-        value,
-        updateProperty,
-      );
-
-      if (propertyWidget) {
-        if (typeof node !== "string" && currentPath.length < 2) {
-          return (
-            <PropertySection key={property} title={property} nested={nested}>
-              {propertyWidget}
-            </PropertySection>
-          );
-        }
-        return (
-          <div key={property} className="property-fields">
-            {propertyWidget}
-          </div>
-        );
-      }
-
-      if (propertyPath.join(".") === "style.opacity") return null; //hide alpha from color)
-
-      // Individual properties always render as inputs
-      if (typeof node === "string") {
-        return addProperty(
-          property,
-          value as SelectionProperties.PropertyState<unknown>,
-          propertyPath,
-          node,
-        );
-      }
-
-      const children = addPropertiesLevel(
-        value as Record<string, unknown>,
-        propertyPath,
-        node,
-      );
-
-      if (currentPath.length >= 2) {
-        return (
-          <div key={property} className="property-flat-group">
-            {children}
-          </div>
-        );
-      }
-
-      return (
-        <PropertySection key={property} title={property} nested={nested}>
-          {children}
-        </PropertySection>
-      );
-    });
-  }
-
-  function addProperties() {
-    const propertyStatesTopLevel = resolvedPropertyStates;
-    return addPropertiesLevel(
-      propertyStatesTopLevel,
-      [],
-      masterPropertiesObject,
-    );
-  }
+  useEffect(() => {
+    clearDrafts();
+  }, [selectionKey, propertyKey]);
 
   function updateProperty(propertyPath: string[], newValue: unknown) {
     if (!activeLayer || selectedElements.length === 0) return;
@@ -290,12 +122,24 @@ export default function PropertiesTab({ onBake }: { onBake: () => void }) {
     updateElements(activeLayer.id, changesById);
   }
 
+  const propertyContext = {
+    selectedElementIds,
+    selectedElementsCount: selectedElements.length,
+    onUpdate: updateProperty,
+  };
+
+  const firstBasicKey = BASIC_KEYS.find((key) => key in selectionProperties);
+
+  const firstGeometryKey = GEOMETRY_KEYS.find(
+    (key) => key in selectionProperties,
+  );
+
   return (
     <>
       <QuickEditWidget
-        masterPropertiesObject={masterPropertiesObject}
-        resolvedPropertyStates={resolvedPropertyStates}
+        selectionProperties={selectionProperties}
         selectedElementIds={selectedElementIds}
+        selectedElementsCount={selectedElements.length}
         onUpdate={updateProperty}
       />
 
@@ -304,13 +148,77 @@ export default function PropertiesTab({ onBake }: { onBake: () => void }) {
           <span className="properties-tab-empty">No elements selected</span>
         ) : (
           <div className="property-groups">
-            {addProperties()}
+            {Object.entries(selectionProperties).map(([property, node]) => {
+              if (BASIC_KEYS.includes(property)) {
+                if (property !== firstBasicKey) return null;
+
+                return (
+                  <section key="basic" className="property-basic-section">
+                    <div className="property-basic-section__title">
+                      Basic Properties
+                    </div>
+                    <div className="property-basic-section__body">
+                      {BASIC_KEYS.map((key) => {
+                        const values = selectionProperties[key];
+
+                        if (!Array.isArray(values)) return null;
+
+                        return (
+                          <Property
+                            key={key}
+                            node={values}
+                            propertyPath={[key]}
+                            {...propertyContext}
+                          />
+                        );
+                      })}
+                    </div>
+                  </section>
+                );
+              }
+
+              if (GEOMETRY_KEYS.includes(property)) {
+                if (property !== firstGeometryKey) return null;
+
+                return (
+                  <PropertySection key="geometry" title="Geometry">
+                    {GEOMETRY_KEYS.map((key) => {
+                      const values = selectionProperties[key];
+
+                      if (!Array.isArray(values)) return null;
+
+                      return (
+                        <Property
+                          key={key}
+                          node={values}
+                          propertyPath={[key]}
+                          {...propertyContext}
+                        />
+                      );
+                    })}
+                  </PropertySection>
+                );
+              }
+
+              return (
+                <Property
+                  key={property}
+                  node={node}
+                  propertyPath={[property]}
+                  {...propertyContext}
+                />
+              );
+            })}
 
             <div className="element-actions">
               <button
                 type="button"
                 className="element-action-button"
-                onClick={onBake}
+                onClick={() => {
+                  if (!activeLayer) return;
+
+                  bakeElements(activeLayer, selectedElementIds);
+                }}
               >
                 Bake
               </button>

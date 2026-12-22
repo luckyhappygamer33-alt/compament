@@ -1,116 +1,51 @@
-import {
-  forwardRef,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { selectActiveEditor,useEditorStore } from "../../store/editorStore";
+import { selectActiveEditor, useEditorStore } from "../../store/editorStore";
 
-import { type Layer, type Viewport } from "../../types/schema";
+import type { ToolType } from "../../types/schema";
 import Breadcrumb from "../Breadcrumb/Breadcrumb";
 import ToolPalette from "../ToolPalette/ToolPalette";
-import { type HandleName } from "./CanvasTypes";
 import { InputHandler } from "./InputHandling/InputHandler";
+import {
+  calculateFitViewport,
+  ViewportController,
+} from "./InputHandling/ViewportController";
+import { OverlayInteractionState } from "./OverlayInteractionState";
+import { elementRenderer } from "./Render/ElementRenderer";
 import { Renderer } from "./Render/Renderer";
 import { BrushTool } from "./Tools/BrushTool";
-import type { DrawingTool } from "./Tools/DrawingTool";
-import { DrawingToolController } from "./Tools/DrawingToolController";
-import type { ElementTool } from "./Tools/ElementTool";
-import { ElementToolController } from "./Tools/ElementToolController";
 import { EllipseTool } from "./Tools/EllipseTool";
-import { ImageTool } from "./Tools/ImageTool";
-import type { InteractionTool } from "./Tools/InteractionTool";
-import { InteractionToolController } from "./Tools/InteractionToolController";
 import { RectangleSelectTool } from "./Tools/RectangleSelectTool";
 import { RectangleTool } from "./Tools/RectangleTool";
 import { SelectTool } from "./Tools/SelectTool";
+import type { Tool } from "./Tools/Tool";
+import { ToolController } from "./Tools/ToolController";
 
 import "./CanvasArea.css";
 
-const EMPTY_LAYERS: readonly Layer[] = [];
-const EMPTY_SELECTION: readonly string[] = [];
-const DEFAULT_VIEWPORT: Viewport = {
-  zoom: 1,
-  pan: { x: 0, y: 0 },
-};
-
-export interface CanvasAreaHandler {
-  handleBake: () => void;
-}
-
-const CanvasArea = forwardRef<CanvasAreaHandler>((_, ref) => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const overlayCanvasRef = useRef<HTMLCanvasElement>(null);
-  const rendererRef = useRef<Renderer | null>(null);
-  const handlerRef = useRef<InputHandler | null>(null);
-
-  ///
-  const selectToolRef = useRef<SelectTool | null>(null);
-
-  //editor data
-  const activeEditor = useEditorStore(selectActiveEditor);
-  const editorId = activeEditor?.id;
-  const viewportInitialized = activeEditor?.viewportInitialized;
-  const artboardSize = activeEditor?.artboardSize ?? null;
-  const layers = activeEditor?.layers ?? EMPTY_LAYERS;
-  const activeLayerId = activeEditor?.activeLayerId ?? null;
-  const activeTool = activeEditor?.activeTool ?? "select";
-  const selectedElementIds = activeEditor
-    ? (activeEditor.selectionsByLayerId[activeEditor.activeLayerId] ??
-      EMPTY_SELECTION)
-    : EMPTY_SELECTION;
-
-  //store actions
-  const addElement = useEditorStore((state) => state.addElement);
-  const updateElement = useEditorStore((state) => state.updateElement);
-  const updateElements = useEditorStore((state) => state.updateElements);
-  const deleteElements = useEditorStore((state) => state.deleteElements);
-  const setSelectedElements = useEditorStore(
-    (state) => state.setSelectedElements,
+export default function CanvasArea() {
+  const artboardSize = useEditorStore(
+    (state) => selectActiveEditor(state)?.artboardSize ?? null,
   );
-  const setViewport = useEditorStore((state) => state.setViewport);
+  const zoom = useEditorStore(
+    (state) => selectActiveEditor(state)?.viewport.zoom ?? 1,
+  );
 
-  const viewport = activeEditor?.viewport ?? DEFAULT_VIEWPORT;
-  const zoom = viewport.zoom;
-  const pan = viewport.pan;
-
-  const [canvasSize, setCanvasSize] = useState({
+  //useStates
+  const [viewportSize, setViewportSize] = useState({
     width: 0,
     height: 0,
   });
 
-  //stale closure solution for React - owned values
-  const artboardSizeRef = useRef(artboardSize);
-  const zoomRef = useRef(zoom);
-  const panRef = useRef(pan);
-  const activeToolRef = useRef(activeTool);
-  const activeLayerIdRef = useRef(activeLayerId);
-  const selectedElementIdsRef = useRef(selectedElementIds);
-  const layersRef = useRef(layers);
+  //local variables
+  const fitZoom = artboardSize
+    ? calculateFitViewport(viewportSize, artboardSize)?.zoom
+    : undefined;
 
-  //persistent mutable variables that don't belong to React at all
-  const hoveredHandleRef = useRef<HandleName | null>(null);
-
-  const fitZoom =
-    artboardSize && canvasSize.width > 0 && canvasSize.height > 0
-      ? Math.min(
-          (canvasSize.width - 80) / artboardSize.width,
-          (canvasSize.height - 80) / artboardSize.height,
-        )
-      : 1;
-
-  //sync refs every render so event handlers always read current values
-  useEffect(() => {
-    zoomRef.current = zoom;
-    panRef.current = pan;
-    activeToolRef.current = activeTool;
-    activeLayerIdRef.current = activeLayerId;
-    layersRef.current = layers;
-    selectedElementIdsRef.current = selectedElementIds;
-    artboardSizeRef.current = artboardSize;
-  });
+  // DOM references
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const overlayCanvasRef = useRef<HTMLCanvasElement>(null);
+  const viewportControllerRef = useRef<ViewportController | null>(null);
 
   // instantiate renderer + handler once
   useEffect(() => {
@@ -118,123 +53,39 @@ const CanvasArea = forwardRef<CanvasAreaHandler>((_, ref) => {
     const overlayCanvas = overlayCanvasRef.current;
     if (!canvas || !overlayCanvas) return;
 
-    const rectangleTool = new RectangleTool(
-      {
-        activeLayerIdRef,
-        panRef,
-        zoomRef,
-      },
-      {
-        addElement,
-      },
-    );
+    const overlayInteractionState = new OverlayInteractionState();
 
-    const ellipseTool = new EllipseTool(
-      {
-        activeLayerIdRef,
-        panRef,
-        zoomRef,
-      },
-      {
-        addElement,
-      },
-    );
-
-    const imageTool = new ImageTool({
-      rendererRef,
-    });
-
-    const selectTool = new SelectTool(
-      canvas,
-      {
-        zoomRef,
-        panRef,
-        activeLayerIdRef,
-        layersRef,
-        selectedElementIdsRef,
-        hoveredHandleRef,
-        rendererRef,
-      },
-      {
-        updateElement,
-        updateElements,
-        setSelectedElements,
-      },
-    );
-
-    selectToolRef.current = selectTool;
-
+    const rectangleTool = new RectangleTool();
+    const ellipseTool = new EllipseTool();
+    const selectTool = new SelectTool(canvas, overlayInteractionState);
     const rectangleSelectTool = new RectangleSelectTool(
       canvas,
-      {
-        zoomRef,
-        panRef,
-        layersRef,
-        activeLayerIdRef,
-        rendererRef,
-      },
-      {
-        addElement,
-      },
+      overlayInteractionState,
     );
+    const brushTool = new BrushTool(canvas);
 
-    const brushTool = new BrushTool(canvas, {
-      zoomRef,
-      panRef,
-      activeLayerIdRef,
-      rendererRef,
-    });
-
-    const elementTools = new Map<string, ElementTool>([
+    const tools = new Map<ToolType, Tool>([
       ["rectangle", rectangleTool],
       ["ellipse", ellipseTool],
-      ["image", imageTool],
-    ]);
-
-    const elementTool = new ElementToolController(activeToolRef, elementTools);
-
-    const interactionTools = new Map<string, InteractionTool>([
       ["select", selectTool],
       ["rectangleSelect", rectangleSelectTool],
+      ["brush", brushTool],
     ]);
 
-    const interactionTool = new InteractionToolController(
-      activeToolRef,
-      interactionTools,
-    );
+    const toolController = new ToolController(tools);
 
-    const drawingTools = new Map<string, DrawingTool>([["brush", brushTool]]);
-
-    const drawingTool = new DrawingToolController(activeToolRef, drawingTools);
-
-    rendererRef.current = new Renderer(
+    const renderer = new Renderer(
       canvas,
       overlayCanvas,
-      {
-        panRef,
-        zoomRef,
-        artboardSizeRef,
-        layersRef,
-        hoveredHandleRef,
-        activeLayerIdRef,
-      },
-      elementTool,
-      interactionTool,
+      elementRenderer,
+      overlayInteractionState,
     );
 
-    handlerRef.current = new InputHandler(
-      {
-        getViewport: () =>
-          selectActiveEditor(useEditorStore.getState())?.viewport ??
-          DEFAULT_VIEWPORT,
-        setViewport,
-      },
-      elementTool,
-      interactionTool,
-      drawingTool,
-    );
+    const viewportController = new ViewportController();
+    viewportControllerRef.current = viewportController;
 
-    const handler = handlerRef.current;
+    const handler = new InputHandler(toolController, viewportController);
+
     //passive: false lets us call preventDefault on wheel
     canvas.addEventListener("wheel", handler.handleWheel, { passive: false });
     canvas.addEventListener("mousedown", handler.handleMouseDown);
@@ -242,115 +93,58 @@ const CanvasArea = forwardRef<CanvasAreaHandler>((_, ref) => {
     window.addEventListener("mouseup", handler.handleMouseUp);
     canvas.addEventListener("click", handler.handleMouseClick);
 
+    //resize
+    let lastWidth = 0;
+    let lastHeight = 0;
+
+    const resizeCanvas = () => {
+      const width = canvas.offsetWidth;
+      const height = canvas.offsetHeight;
+
+      if (width < 0 || height < 0) return;
+      if (width === lastWidth && height === lastHeight) return;
+
+      lastWidth = width;
+      lastHeight = height;
+
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
+
+      renderer.resizeOverlay(width, height);
+
+      setViewportSize({ width, height });
+
+      viewportController.setViewportSize(width, height);
+
+      renderer.drawFrame();
+    };
+
+    const resizeObserver = new ResizeObserver(resizeCanvas);
+    resizeObserver.observe(canvas);
+    resizeCanvas();
+    //resize
+
     return () => {
+      //cleanup
       canvas.removeEventListener("wheel", handler.handleWheel);
       canvas.removeEventListener("mousedown", handler.handleMouseDown);
       window.removeEventListener("mousemove", handler.handleMouseMove);
       window.removeEventListener("mouseup", handler.handleMouseUp);
       canvas.removeEventListener("click", handler.handleMouseClick);
+
+      //resizeObserver
+      resizeObserver.disconnect();
+
+      //select tool cleanup
+      selectTool.dispose();
+
+      //renderer cleanup
+      renderer.dispose();
+
+      //viewport clenaup
+      viewportController.dispose();
     };
   }, []);
-
-  useEffect(() => {
-    selectToolRef.current?.onActiveLayerChanged();
-  }, [activeLayerId]);
-
-  //fit artboard to viewport on project init
-  useEffect(() => {
-    const canvas = canvasRef.current;
-
-    if (!canvas || !artboardSize || !editorId) return;
-    if (viewportInitialized) return;
-
-    canvas.width = canvas.offsetWidth;
-    canvas.height = canvas.offsetHeight;
-
-    setCanvasSize({ width: canvas.offsetWidth, height: canvas.offsetHeight });
-
-    const padding = 40;
-    const scaleX = (canvas.width - padding * 2) / artboardSize.width;
-    const scaleY = (canvas.height - padding * 2) / artboardSize.height;
-    const initialZoom = Math.min(scaleX, scaleY);
-
-    setViewport({
-      zoom: initialZoom,
-      pan: {
-        x: (canvas.width - artboardSize.width * initialZoom) / 2,
-        y: (canvas.height - artboardSize.height * initialZoom) / 2,
-      },
-    });
-  }, [editorId, viewportInitialized, artboardSize, setViewport]);
-
-  // Request a redraw whenever visible state changes.
-  // No invalidation call here — the renderer detects internally whether the
-  // background composite needs rebuilding (via reference equality on layer objects).
-  // This means drag frames never trigger an unnecessary composite rebuild.
-  useEffect(() => {
-    rendererRef.current?.requestFrame();
-  }, [artboardSize, zoom, pan, layers, activeLayerId, selectedElementIds]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ro = new ResizeObserver(() => {
-      const w = Math.round(canvas.offsetWidth);
-      const h = Math.round(canvas.offsetHeight);
-      if (w !== canvas.width || h !== canvas.height) {
-        canvas.width = w;
-        canvas.height = h;
-        rendererRef.current?.resizeOverlay(w, h); //overlay resizing
-        setCanvasSize({ width: w, height: h });
-        rendererRef.current?.drawFrame();
-      }
-    });
-
-    ro.observe(canvas);
-    return () => ro.disconnect();
-  }, []);
-
-  const handleResetZoom = () => {
-    const canvas = canvasRef.current;
-    if (!canvas || !artboardSize) return;
-
-    const padding = 40;
-    const fit = Math.min(
-      (canvas.width - padding * 2) / artboardSize.width,
-      (canvas.height - padding * 2) / artboardSize.height,
-    );
-    setViewport({
-      zoom: fit,
-      pan: {
-        x: (canvas.width - artboardSize.width * fit) / 2,
-        y: (canvas.height - artboardSize.height * fit) / 2,
-      },
-    });
-  };
-
-  const handleBake = () => {
-    if (selectedElementIds.length === 0 || !activeLayerId) return;
-
-    const renderer = rendererRef.current;
-    if (!renderer) return;
-
-    const layer = layers.find((layer) => layer.id === activeLayerId);
-    if (!layer) return;
-
-    const elementsToBake = layer.elements.filter((element) =>
-      selectedElementIds.includes(element.id),
-    );
-
-    for (const element of elementsToBake) {
-      renderer.bakeElement(activeLayerId, element);
-    }
-
-    deleteElements(
-      activeLayerId,
-      elementsToBake.map((element) => element.id),
-    );
-  };
-
-  useImperativeHandle(ref, () => ({ handleBake: handleBake }));
 
   return (
     <div className="canvas-area">
@@ -361,14 +155,17 @@ const CanvasArea = forwardRef<CanvasAreaHandler>((_, ref) => {
         <canvas ref={canvasRef} className="editor-canvas" />
         <canvas ref={overlayCanvasRef} className="overlay-canvas" />
         <ToolPalette />
-        {artboardSize && (
-          <div className="zoom-indicator" onClick={handleResetZoom}>
+        {fitZoom !== undefined && (
+          <div
+            className="zoom-indicator"
+            onClick={() => {
+              viewportControllerRef.current?.fitViewport();
+            }}
+          >
             {Math.round((zoom / fitZoom) * 100)}%
           </div>
         )}
       </div>
     </div>
   );
-});
-
-export default CanvasArea;
+}

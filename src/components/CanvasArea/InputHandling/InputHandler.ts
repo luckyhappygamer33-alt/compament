@@ -1,32 +1,16 @@
-import type { Viewport } from "../../../types/schema";
-import type { DrawingTool } from "../Tools/DrawingTool";
-import type { ElementTool } from "../Tools/ElementTool";
-import type { InteractionTool } from "../Tools/InteractionTool";
+import type { ToolController } from "../Tools/ToolController";
 import { ViewportController } from "./ViewportController";
-
-interface InputActions {
-  getViewport: () => Viewport;
-  setViewport: (changes: Partial<Viewport>) => void;
-}
 
 export class InputHandler {
   private viewportController: ViewportController;
-
-  private elementTool: ElementTool;
-  private interactionTool: InteractionTool;
-  private drawingTool: DrawingTool;
+  private toolController: ToolController;
 
   constructor(
-    actions: InputActions,
-    elementTool: ElementTool,
-    interactionTool: InteractionTool,
-    drawingTool: DrawingTool,
+    toolController: ToolController,
+    viewportController: ViewportController,
   ) {
-    this.viewportController = new ViewportController(actions);
-
-    this.elementTool = elementTool;
-    this.interactionTool = interactionTool;
-    this.drawingTool = drawingTool;
+    this.toolController = toolController;
+    this.viewportController = viewportController;
   }
 
   handleWheel = (e: WheelEvent) => {
@@ -35,28 +19,20 @@ export class InputHandler {
 
   handleMouseDown = (e: MouseEvent) => {
     if (e.button === 1) this.viewportController.onMouseDown(e); // middle mouse button
-    if (e.button === 0) this.interactionTool.onMouseDown(e);
-    if (e.button === 0) this.drawingTool.onMouseDown(e);
+    if (e.button === 0) this.toolController.onMouseDown(e);
   };
 
   handleMouseMove = (e: MouseEvent) => {
     this.viewportController.onMouseMove(e);
-
-    this.interactionTool.onMouseMove(e);
-    this.drawingTool.onMouseMove(e);
+    this.toolController.onMouseMove(e);
   };
 
   handleMouseUp = (e: MouseEvent) => {
     if (e.button === 1) this.viewportController.onMouseUp();
-
-    if (e.button === 0) {
-      this.interactionTool.onMouseUp(e);
-      this.drawingTool.onMouseUp(e);
-    }
+    if (e.button === 0) this.toolController.onMouseUp(e);
   };
 
   handleMouseClick = (e: MouseEvent) => {
-    this.interactionTool.onClick(e);
-    this.elementTool.onClick(e);
+    this.toolController.onClick(e);
   };
 }

@@ -1,7 +1,12 @@
 import { type ReactNode, useState } from "react";
 
-import * as PropertyInput from "../PropertyInput";
-import * as SelectionProperties from "../SelectionProperties";
+import { PropertyInput } from "../Property/PropertyInput";
+import {
+  getPropertyValueType,
+  type PropertyBranch,
+  type PropertyNode,
+  resolvePropertyState,
+} from "../SelectionProperties";
 
 import "./QuickEditWidget.css";
 
@@ -98,54 +103,43 @@ function QuickIcon({ name }: { name: QuickKey }) {
 
 function resolveField(
   field: QuickField,
-  master: SelectionProperties.PropertyBranch,
-  states: Record<string, unknown>,
+  selectionProperties: PropertyBranch,
+  selectedElementsCount: number,
 ) {
-  let definition: unknown = master;
-  let state: unknown = states;
+  let node: PropertyNode | undefined = selectionProperties;
 
   for (const part of field.path) {
-    if (
-      !definition ||
-      typeof definition !== "object" ||
-      !state ||
-      typeof state !== "object"
-    ) {
-      return null;
-    }
+    if (!node || Array.isArray(node)) return null;
 
-    definition = (definition as Record<string, unknown>)[part];
-    state = (state as Record<string, unknown>)[part];
+    node = node[part];
   }
 
-  if (typeof definition !== "string" || !state || typeof state !== "object") {
-    return null;
-  }
+  if (!Array.isArray(node)) return null;
 
   return {
-    inputType: definition,
-    propertyState: state as SelectionProperties.PropertyState<unknown>,
+    inputType: getPropertyValueType(node),
+    propertyState: resolvePropertyState(node, selectedElementsCount),
   };
 }
 
 type QuickEditWidgetProps = {
-  masterPropertiesObject: SelectionProperties.PropertyBranch;
-  resolvedPropertyStates: Record<string, unknown>;
+  selectionProperties: PropertyBranch;
   selectedElementIds: string[];
+  selectedElementsCount: number;
   onUpdate: (path: string[], value: unknown) => void;
 };
 
 export default function QuickEditWidget({
-  masterPropertiesObject,
-  resolvedPropertyStates,
+  selectionProperties,
   selectedElementIds,
+  selectedElementsCount,
   onUpdate,
 }: QuickEditWidgetProps) {
   const [selectedKey, setSelectedKey] = useState<QuickKey>("width");
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const availableFields = QUICK_FIELDS.filter((field) =>
-    resolveField(field, masterPropertiesObject, resolvedPropertyStates),
+    resolveField(field, selectionProperties, selectedElementsCount),
   );
 
   const activeField =
@@ -156,8 +150,8 @@ export default function QuickEditWidget({
 
   const activeState = resolveField(
     activeField,
-    masterPropertiesObject,
-    resolvedPropertyStates,
+    selectionProperties,
+    selectedElementsCount,
   );
 
   if (!activeState) return null;
@@ -205,16 +199,14 @@ export default function QuickEditWidget({
         </button>
 
         <div className="quick-edit-widget-value">
-          <input
+          <PropertyInput
             aria-label={activeField.label}
-            {...PropertyInput.getPropertyInput(
-              activeField.key,
-              activeField.path,
-              activeState.propertyState,
-              activeState.inputType,
-              selectedElementIds,
-              (value) => onUpdate(activeField.path, value),
-            )}
+            property={activeField.key}
+            propertyPath={activeField.path}
+            propertyState={activeState.propertyState}
+            inputValueType={activeState.inputType}
+            selectedElementIds={selectedElementIds}
+            onUpdate={(value) => onUpdate(activeField.path, value)}
           />
 
           {activeField.unit && (

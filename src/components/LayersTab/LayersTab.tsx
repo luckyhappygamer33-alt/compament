@@ -11,15 +11,17 @@ import {
 } from "lucide-react";
 
 import { selectActiveEditor, useEditorStore } from "../../store/editorStore";
+import { useLayerStore } from "../../store/layerStore";
 
 import { useSmoothWheelScroll } from "../../hooks/useSmoothWheelScroll";
 
 import TabRow from "../TabRow/TabRow";
+import LayerPreview from "./LayerPreview";
 
 import "./LayersTab.css";
 
 export function AddLayerButton() {
-  const addLayer = useEditorStore((state) => state.addLayer);
+  const addLayer = useLayerStore((state) => state.addLayer);
 
   return (
     <button
@@ -41,17 +43,17 @@ export default function LayersTab() {
   const activeLayerId = activeEditor?.activeLayerId ?? null;
 
   // Store actions
-  const moveLayer = useEditorStore((state) => state.moveLayer);
-  const renameLayer = useEditorStore((state) => state.renameLayer);
-  const deleteLayer = useEditorStore((state) => state.deleteLayer);
-  const setActiveLayer = useEditorStore((state) => state.setActiveLayer);
-  const mergeLayer = useEditorStore((state) => state.mergeLayer);
+  const moveLayer = useLayerStore((state) => state.moveLayer);
+  const renameLayer = useLayerStore((state) => state.renameLayer);
+  const deleteLayer = useLayerStore((state) => state.deleteLayer);
+  const setActiveLayer = useLayerStore((state) => state.setActiveLayer);
+  const mergeLayer = useLayerStore((state) => state.mergeLayer);
 
-  const toggleLayerVisibility = useEditorStore(
+  const toggleLayerVisibility = useLayerStore(
     (state) => state.toggleLayerVisibility,
   );
 
-  const toggleLayerLock = useEditorStore((state) => state.toggleLayerLock);
+  const toggleLayerLock = useLayerStore((state) => state.toggleLayerLock);
 
   const layersScrollRef = useSmoothWheelScroll<HTMLDivElement>("y");
 
@@ -65,11 +67,10 @@ export default function LayersTab() {
           onSelect={() => setActiveLayer(layer.id)}
           onRename={(name) => renameLayer(layer.id, name)}
           visual={
-            <div
-              className="layer-preview"
-              data-active={layer.id === activeLayerId}
-              data-locked={layer.locked}
-              data-visible={layer.visible}
+            <LayerPreview
+              active={layer.id === activeLayerId}
+              locked={layer.locked}
+              visible={layer.visible}
             />
           }
           actions={[

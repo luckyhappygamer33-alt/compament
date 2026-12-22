@@ -7,11 +7,11 @@ import {
   Trash2,
 } from "lucide-react";
 
+import { selectActiveEditor, useEditorStore } from "../../store/editorStore";
 import {
-  selectActiveEditor,
   selectActiveSelection,
-  useEditorStore,
-} from "../../store/editorStore";
+  useElementStore,
+} from "../../store/elementStore";
 
 import { useSmoothWheelScroll } from "../../hooks/useSmoothWheelScroll";
 
@@ -42,13 +42,13 @@ export default function ElementsTab() {
   );
 
   // Store actions
-  const setSelectedElements = useEditorStore(
+  const setSelectedElements = useElementStore(
     (state) => state.setSelectedElements,
   );
 
-  const moveElement = useEditorStore((state) => state.moveElement);
+  const moveElement = useElementStore((state) => state.moveElement);
 
-  const deleteElement = useEditorStore((state) => state.deleteElement);
+  const deleteElement = useElementStore((state) => state.deleteElement);
 
   const elementsScrollRef = useSmoothWheelScroll<HTMLDivElement>("y");
 
