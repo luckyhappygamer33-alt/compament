@@ -44,7 +44,7 @@ Run the application in development mode:
 
 Build the desktop application:
 
-    npx tauri build
+    npx tauri build --no-bundle
 
 ## Development Status
 
