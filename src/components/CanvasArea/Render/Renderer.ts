@@ -5,6 +5,7 @@ import { bufferRegistry } from "../BufferRegistry";
 import type { OverlayInteractionState } from "../OverlayInteractionState";
 import { EditorRenderer } from "./EditorRenderer";
 import type { ElementRenderer } from "./ElementRenderer";
+import { FPSRenderer } from "./FPSRender";
 import { OverlayRenderer } from "./OverlayRenderer";
 
 declare global {
@@ -17,8 +18,9 @@ export class Renderer {
   private rafId: number | null = null;
   private disposed = false;
 
-  private editorRenderer: EditorRenderer;
-  private overlayRenderer: OverlayRenderer;
+  private readonly editorRenderer: EditorRenderer;
+  private readonly overlayRenderer: OverlayRenderer;
+  private readonly fpsRenderer: FPSRenderer;
 
   private readonly overlayInteractionState: OverlayInteractionState;
 
@@ -30,6 +32,7 @@ export class Renderer {
   constructor(
     canvas: HTMLCanvasElement,
     overlayCanvas: HTMLCanvasElement,
+    fpsCanvas: HTMLCanvasElement,
     elementRenderer: ElementRenderer,
     overlayInteractionState: OverlayInteractionState,
   ) {
@@ -37,6 +40,7 @@ export class Renderer {
 
     this.editorRenderer = new EditorRenderer(canvas, elementRenderer);
     this.overlayRenderer = new OverlayRenderer(overlayCanvas);
+    this.fpsRenderer = new FPSRenderer(fpsCanvas);
 
     //subscriptions
     this.removeImageListener = elementRenderer.addChangeListener(() =>
@@ -87,8 +91,6 @@ export class Renderer {
       viewport,
     );
 
-    this.overlayRenderer.recordFrame();
-
     this.overlayRenderer.drawFrame(
       layers,
       viewport,
@@ -96,6 +98,8 @@ export class Renderer {
       selectedElementIds,
       this.overlayInteractionState,
     );
+
+    this.fpsRenderer.recordFrame();
   }
 
   requestFrame() {
@@ -113,6 +117,8 @@ export class Renderer {
     this.removeBufferListener();
     this.removeInteractionListener();
     this.removeEditorStoreListener();
+
+    this.fpsRenderer.dispose();
 
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);

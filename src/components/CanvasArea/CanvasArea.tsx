@@ -45,13 +45,15 @@ export default function CanvasArea() {
   // DOM references
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const overlayCanvasRef = useRef<HTMLCanvasElement>(null);
+  const fpsCanvasRef = useRef<HTMLCanvasElement>(null);
   const viewportControllerRef = useRef<ViewportController | null>(null);
 
   // instantiate renderer + handler once
   useEffect(() => {
     const canvas = canvasRef.current;
     const overlayCanvas = overlayCanvasRef.current;
-    if (!canvas || !overlayCanvas) return;
+    const fpsCanvas = fpsCanvasRef.current;
+    if (!canvas || !overlayCanvas || !fpsCanvas) return;
 
     const overlayInteractionState = new OverlayInteractionState();
 
@@ -77,6 +79,7 @@ export default function CanvasArea() {
     const renderer = new Renderer(
       canvas,
       overlayCanvas,
+      fpsCanvas,
       elementRenderer,
       overlayInteractionState,
     );
@@ -154,6 +157,12 @@ export default function CanvasArea() {
       <div className="canvas-viewport">
         <canvas ref={canvasRef} className="editor-canvas" />
         <canvas ref={overlayCanvasRef} className="overlay-canvas" />
+        <canvas
+          ref={fpsCanvasRef}
+          className="fps-canvas"
+          width={58}
+          height={20}
+        />
         <ToolPalette />
         {fitZoom !== undefined && (
           <div

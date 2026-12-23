@@ -46,7 +46,7 @@
   overflow: hidden;
 }
 
-/* ── Canvas layers ── */
+/* ── Overlay Canvas  ── */
 
 .editor-canvas,
 .overlay-canvas {
@@ -58,6 +58,14 @@
 }
 
 .overlay-canvas {
+  pointer-events: none;
+}
+
+/* ── FPS canvas ── */
+.fps-canvas {
+  position: absolute;
+  top: 0px;
+  left: 6px;
   pointer-events: none;
 }
 
