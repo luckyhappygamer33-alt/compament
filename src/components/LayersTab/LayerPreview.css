@@ -1,3 +1,40 @@
+.layer-preview {
+  flex: none;
+  border: 1px solid rgba(190, 204, 165, 0.22);
+  border-radius: 6px;
+  background-image: conic-gradient(
+    #2a332c 25%,
+    #161d19 0 50%,
+    #2a332c 0 75%,
+    #161d19 0
+  );
+  background-size: 12px 12px;
+  background-color: #19201b;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+}
+
+.layer-preview[data-active="true"] {
+  border-color: rgba(174, 205, 62, 0.53);
+}
+
+.layer-preview[data-locked="true"] {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 6px,
+      rgba(195, 203, 170, 0.1) 6px,
+      rgba(195, 203, 170, 0.1) 7px
+    ),
+    conic-gradient(#2a332c 25%, #161d19 0 50%, #2a332c 0 75%, #161d19 0);
+}
+
+.layer-preview[data-visible="false"] {
+  opacity: 0.48;
+}
+
 .layer-preview-canvas {
   display: block;
   width: 100%;

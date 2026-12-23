@@ -68,6 +68,7 @@ export default function LayersTab() {
           onRename={(name) => renameLayer(layer.id, name)}
           visual={
             <LayerPreview
+              layerId={layer.id}
               active={layer.id === activeLayerId}
               locked={layer.locked}
               visible={layer.visible}
