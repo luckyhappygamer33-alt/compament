@@ -1,75 +1,51 @@
-# React + TypeScript + Vite
+# Compament
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Compament is a desktop graphics editor combining raster and vector editing, built with a custom Canvas 2D rendering engine and packaged with Tauri.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Multiple editors with independent artboards
+- Layer management with live layer previews
+- Vector shapes, raster painting and image elements
+- Element selection, dragging, resizing and rotation
+- Pixel selection, extraction and element rasterization
+- Automatic property discovery and multi-selection editing
+- Quick property editing and specialized property widgets
+- Viewport panning, zooming and automatic artboard fitting
+- Live rendering FPS indicator
 
-## React Compiler
+## Architecture
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Rendering:** Event-driven rendering pipeline, specialized renderers, offscreen raster buffers and revision-based composite caching.
+- **State management:** Centralized editor data with domain-specific Zustand stores and operations.
+- **Tool system:** Unified tool interface, centralized input handling and independent viewport management.
+- **Property system:** Recursive property discovery, dynamic UI generation and mixed-value resolution across selected elements.
+- **UI:** Modular React components with dedicated stylesheets and separation of rendering logic from React lifecycle management.
 
-## Expanding the ESLint configuration
+## Technology Stack
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- Tauri
+- React
+- TypeScript
+- Zustand
+- Vite
+- Canvas 2D and OffscreenCanvas APIs
+- CSS
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Getting Started
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+Install dependencies:
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+    npm install
 
-```
+Run the application in development mode:
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+    npx tauri dev
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Build the desktop application:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+    npx tauri build
 
-```
+## Development Status
+
+Compament is under active development, with a focus on modular architecture, rendering efficiency and extensible graphics editing functionality.
