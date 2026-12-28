@@ -15,14 +15,14 @@ import "./App.css";
 export default function App() {
   // artboardSize is null until initProject is called
   // that's our signal to show the modal
-  const activeEditor = useEditorStore(selectActiveEditor);
+  const hasProject = useEditorStore(
+    (state) => selectActiveEditor(state) !== null,
+  );
   // const activeEditorId = useEditorStore((state) => state.activeEditorId);
   // const editors = useEditorStore((state) => state.editors);
 
   // const createEditor = useEditorStore((state) => state.createEditor);
   // const setActiveEditor = useEditorStore((state) => state.setActiveEditor);
-
-  const hasProject = activeEditor !== null;
 
   return (
     <div className="app">

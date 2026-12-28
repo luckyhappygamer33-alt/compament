@@ -33,13 +33,13 @@ const ELEMENT_NAMES = {
 
 export default function ElementsTab() {
   // Editor data
-  const activeEditor = useEditorStore(selectActiveEditor);
+  const activeLayer = useEditorStore((state) => {
+    const editor = selectActiveEditor(state);
+
+    return editor?.layers.find((layer) => layer.id === editor.activeLayerId);
+  });
 
   const selectedElementIds = useEditorStore(selectActiveSelection);
-
-  const activeLayer = activeEditor?.layers.find(
-    (layer) => layer.id === activeEditor.activeLayerId,
-  );
 
   // Store actions
   const setSelectedElements = useElementStore(
