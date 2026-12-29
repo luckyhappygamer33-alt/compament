@@ -1,11 +1,12 @@
 import { useEffect } from "react";
 
-import { selectActiveEditor, useEditorStore } from "../../store/editorStore";
+import { useEditorStore } from "../../store/editorStore";
 import {
   deleteElements,
   selectActiveSelection,
   updateElements,
 } from "../../store/elementStore";
+import { selectActiveLayer } from "../../store/layerStore";
 import {
   clearDrafts,
   useSelectionDraftStore,
@@ -69,15 +70,12 @@ function updatePropertyAtPath<T extends object>(
 }
 
 export default function PropertiesTab() {
-  //editor data
-  const activeEditor = useEditorStore(selectActiveEditor);
+  const activeLayer = useEditorStore(selectActiveLayer);
   const selectedElementIds = useEditorStore(selectActiveSelection);
 
-  //derived data
-  const activeLayer = activeEditor?.layers.find(
-    (layer) => layer.id === activeEditor.activeLayerId,
-  );
+  useSelectionDraftStore((state) => state.drafts);
 
+  //derived data
   const selectedElements =
     activeLayer?.elements.filter((element) =>
       selectedElementIds.includes(element.id),
@@ -86,8 +84,6 @@ export default function PropertiesTab() {
   const propertiesScrollRef = useSmoothWheelScroll<HTMLDivElement>("y");
 
   const selectionProperties = collectSelectionProperties(selectedElements);
-
-  useSelectionDraftStore((state) => state.drafts);
 
   const selectionKey = selectedElementIds.join("|");
   const propertyKey = JSON.stringify(selectionProperties);

@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
-import { selectActiveEditor, useEditorStore } from "../../store/editorStore";
+import {
+  selectArtboardSize,
+  selectViewportZoom,
+  useEditorStore,
+} from "../../store/editorStore";
 
 import type { ToolType } from "../../types/schema";
 import Breadcrumb from "../Breadcrumb/Breadcrumb";
@@ -24,12 +28,8 @@ import { ToolController } from "./Tools/ToolController";
 import "./CanvasArea.css";
 
 export default function CanvasArea() {
-  const artboardSize = useEditorStore(
-    (state) => selectActiveEditor(state)?.artboardSize ?? null,
-  );
-  const zoom = useEditorStore(
-    (state) => selectActiveEditor(state)?.viewport.zoom ?? 1,
-  );
+  const artboardSize = useEditorStore(selectArtboardSize);
+  const zoom = useEditorStore(selectViewportZoom);
 
   //useStates
   const [viewportSize, setViewportSize] = useState({

@@ -1,4 +1,4 @@
-import { selectActiveEditor, useEditorStore } from "./store/editorStore";
+import { selectHasProject, useEditorStore } from "./store/editorStore";
 
 import CanvasArea from "./components/CanvasArea/CanvasArea";
 import { EditorTabBar } from "./components/EditorTabBar/EditorTabBar";
@@ -15,14 +15,7 @@ import "./App.css";
 export default function App() {
   // artboardSize is null until initProject is called
   // that's our signal to show the modal
-  const hasProject = useEditorStore(
-    (state) => selectActiveEditor(state) !== null,
-  );
-  // const activeEditorId = useEditorStore((state) => state.activeEditorId);
-  // const editors = useEditorStore((state) => state.editors);
-
-  // const createEditor = useEditorStore((state) => state.createEditor);
-  // const setActiveEditor = useEditorStore((state) => state.setActiveEditor);
+  const hasProject = useEditorStore(selectHasProject);
 
   return (
     <div className="app">

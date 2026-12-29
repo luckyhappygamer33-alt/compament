@@ -340,6 +340,8 @@ export const {
   addElement,
   updateElement,
   updateElements,
+  deleteElement,
   deleteElements,
+  moveElement,
   setSelectedElements,
 } = useElementStore.getState();

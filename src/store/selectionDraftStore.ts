@@ -11,6 +11,9 @@ interface SelectionDraftStore {
   clearDrafts: () => void;
 }
 
+//selectors
+export const selectDrafts = (state: SelectionDraftStore) => state.drafts;
+
 export const useSelectionDraftStore = create<SelectionDraftStore>(
   (set, get) => ({
     drafts: new Map(),

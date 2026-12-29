@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { useEditorStore } from "../../store/editorStore";
+import { initProject } from "../../store/editorStore";
 
 import "./NewProjectModal.css";
 
@@ -13,8 +13,6 @@ const PRESETS = [
 ];
 
 export default function NewProjectModal() {
-  const initProject = useEditorStore((state) => state.initProject);
-
   const [width, setWidth] = useState("1080");
   const [height, setHeight] = useState("1080");
 

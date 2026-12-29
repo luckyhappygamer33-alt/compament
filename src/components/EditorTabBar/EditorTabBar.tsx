@@ -1,6 +1,16 @@
 import { useState } from "react";
 
-import { selectActiveEditor, useEditorStore } from "../../store/editorStore";
+import { useShallow } from "zustand/react/shallow";
+
+import {
+  createEditor,
+  getActiveEditor,
+  selectActiveEditorId,
+  selectEditorIds,
+  selectHasProject,
+  setActiveEditor,
+  useEditorStore,
+} from "../../store/editorStore";
 
 import { useSmoothWheelScroll } from "../../hooks/useSmoothWheelScroll";
 
@@ -9,27 +19,24 @@ import { EditorTab } from "./EditorTab";
 import "./EditorTabBar.css";
 
 export function EditorTabBar() {
-  const editors = useEditorStore((state) => state.editors);
-  const activeEditorId = useEditorStore((state) => state.activeEditorId);
+  const editorIds = useEditorStore(useShallow(selectEditorIds));
+  const activeEditorId = useEditorStore(selectActiveEditorId);
+  const hasProject = useEditorStore(selectHasProject);
 
-  const activeEditor = useEditorStore(selectActiveEditor);
-
-  const createEditor = useEditorStore((state) => state.createEditor);
-  const setActiveEditor = useEditorStore((state) => state.setActiveEditor);
+  //derived data
+  const editorCount = editorIds.length;
 
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const tabsScrollRef = useSmoothWheelScroll<HTMLDivElement>(
-    "x",
-    Boolean(activeEditor),
-  );
+  const tabsScrollRef = useSmoothWheelScroll<HTMLDivElement>("x", hasProject);
 
-  if (!activeEditor) return null;
-
-  const editorCount = Object.keys(editors).length;
+  if (!hasProject) return null;
 
   const handleCreateEditor = () => {
-    const { width, height } = activeEditor.artboardSize;
+    const editor = getActiveEditor();
+    if (!editor) return;
+
+    const { width, height } = editor.artboardSize;
 
     const id = createEditor(`Editor ${editorCount + 1}`, width, height);
 
@@ -38,12 +45,12 @@ export function EditorTabBar() {
 
   return (
     <div className="editor-tabs" ref={tabsScrollRef}>
-      {Object.values(editors).map((editor) => (
+      {editorIds.map((id) => (
         <EditorTab
-          key={editor.id}
-          editor={editor}
-          isActive={editor.id === activeEditorId}
-          isEditing={editor.id === editingId}
+          key={id}
+          editorId={id}
+          isActive={id === activeEditorId}
+          isEditing={id === editingId}
           canClose={editorCount > 1}
           setEditingId={setEditingId}
         />

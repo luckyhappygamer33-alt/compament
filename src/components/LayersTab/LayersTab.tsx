@@ -10,8 +10,19 @@ import {
   Trash2,
 } from "lucide-react";
 
-import { selectActiveEditor, useEditorStore } from "../../store/editorStore";
-import { useLayerStore } from "../../store/layerStore";
+import { useEditorStore } from "../../store/editorStore";
+import {
+  deleteLayer,
+  mergeLayer,
+  moveLayer,
+  renameLayer,
+  selectActiveLayerId,
+  selectActiveLayers,
+  setActiveLayer,
+  toggleLayerLock,
+  toggleLayerVisibility,
+  useLayerStore,
+} from "../../store/layerStore";
 
 import { useSmoothWheelScroll } from "../../hooks/useSmoothWheelScroll";
 
@@ -37,23 +48,8 @@ export function AddLayerButton() {
 }
 
 export default function LayersTab() {
-  // Editor data
-  const activeEditor = useEditorStore(selectActiveEditor);
-  const layers = activeEditor?.layers ?? [];
-  const activeLayerId = activeEditor?.activeLayerId ?? null;
-
-  // Store actions
-  const moveLayer = useLayerStore((state) => state.moveLayer);
-  const renameLayer = useLayerStore((state) => state.renameLayer);
-  const deleteLayer = useLayerStore((state) => state.deleteLayer);
-  const setActiveLayer = useLayerStore((state) => state.setActiveLayer);
-  const mergeLayer = useLayerStore((state) => state.mergeLayer);
-
-  const toggleLayerVisibility = useLayerStore(
-    (state) => state.toggleLayerVisibility,
-  );
-
-  const toggleLayerLock = useLayerStore((state) => state.toggleLayerLock);
+  const layers = useEditorStore(selectActiveLayers);
+  const activeLayerId = useEditorStore(selectActiveLayerId);
 
   const layersScrollRef = useSmoothWheelScroll<HTMLDivElement>("y");
 

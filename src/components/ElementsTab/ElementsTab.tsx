@@ -7,11 +7,14 @@ import {
   Trash2,
 } from "lucide-react";
 
-import { selectActiveEditor, useEditorStore } from "../../store/editorStore";
+import { useEditorStore } from "../../store/editorStore";
 import {
+  deleteElement,
+  moveElement,
   selectActiveSelection,
-  useElementStore,
+  setSelectedElements,
 } from "../../store/elementStore";
+import { selectActiveLayer } from "../../store/layerStore";
 
 import { useSmoothWheelScroll } from "../../hooks/useSmoothWheelScroll";
 
@@ -32,34 +35,17 @@ const ELEMENT_NAMES = {
 };
 
 export default function ElementsTab() {
-  // Editor data
-  const activeLayer = useEditorStore((state) => {
-    const editor = selectActiveEditor(state);
-
-    return editor?.layers.find((layer) => layer.id === editor.activeLayerId);
-  });
-
+  const activeLayer = useEditorStore(selectActiveLayer);
   const selectedElementIds = useEditorStore(selectActiveSelection);
-
-  // Store actions
-  const setSelectedElements = useElementStore(
-    (state) => state.setSelectedElements,
-  );
-
-  const moveElement = useElementStore((state) => state.moveElement);
-
-  const deleteElement = useElementStore((state) => state.deleteElement);
-
-  const elementsScrollRef = useSmoothWheelScroll<HTMLDivElement>("y");
 
   // Derived data
   const elements = activeLayer ? [...activeLayer.elements].reverse() : [];
-
   const editable = Boolean(
     activeLayer && activeLayer.visible && !activeLayer.locked,
   );
-
   const selectedIds = new Set(selectedElementIds);
+
+  const elementsScrollRef = useSmoothWheelScroll<HTMLDivElement>("y");
 
   // Selection
   function selectElement(id: string, additive: boolean) {

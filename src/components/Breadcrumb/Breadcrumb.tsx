@@ -1,14 +1,16 @@
 import { Layers3 } from "lucide-react";
 
-import { selectActiveEditor, useEditorStore } from "../../store/editorStore";
+import {
+  selectActiveEditorName,
+  useEditorStore,
+} from "../../store/editorStore";
+import { selectActiveLayerName } from "../../store/layerStore";
 
 import "./Breadcrumb.css";
 
 export default function Breadcrumb() {
-  const editor = useEditorStore(selectActiveEditor);
-  if (!editor) return null;
-
-  const layer = editor.layers.find((item) => item.id === editor.activeLayerId);
+  const editorName = useEditorStore(selectActiveEditorName);
+  const layerName = useEditorStore(selectActiveLayerName);
 
   return (
     <nav className="breadcrumb" aria-label="Editor location">
@@ -16,15 +18,17 @@ export default function Breadcrumb() {
         <span className="breadcrumb-label">Compament</span>
       </span>
       <span className="breadcrumb-item">
-        <span className={`breadcrumb-label${layer ? "" : " active"}`}>
-          {editor.name}
+        <span
+          className={`breadcrumb-label${layerName === null ? "" : " active"}`}
+        >
+          {editorName}
         </span>
       </span>
-      {layer && (
+      {layerName !== null && (
         <>
           <span className="breadcrumb-item">
             <Layers3 size={12} aria-hidden="true" />
-            <span className="breadcrumb-label active">{layer.name}</span>
+            <span className="breadcrumb-label active">{layerName}</span>
           </span>
         </>
       )}

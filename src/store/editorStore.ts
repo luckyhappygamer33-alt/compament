@@ -21,6 +21,30 @@ export interface EditorStore {
 }
 
 //selectors
+export const selectHasProject = (state: EditorStore) =>
+  selectActiveEditor(state) !== null;
+
+export const selectEditorIds = (state: EditorStore) =>
+  Object.keys(state.editors);
+
+export const selectActiveEditorId = (state: EditorStore) =>
+  state.activeEditorId;
+
+export const selectActiveEditorName = (state: EditorStore) =>
+  selectActiveEditor(state)?.name ?? null;
+
+export const selectEditorName = (editorId: string) => (state: EditorStore) =>
+  state.editors[editorId]?.name ?? "";
+
+export const selectArtboardSize = (state: EditorStore) =>
+  selectActiveEditor(state)?.artboardSize ?? null;
+
+export const selectViewportZoom = (state: EditorStore) =>
+  selectActiveEditor(state)?.viewport.zoom ?? 1;
+
+export const selectActiveTool = (state: EditorStore) =>
+  selectActiveEditor(state)?.activeTool ?? null;
+
 export const selectActiveEditor = (state: EditorStore): Editor | null => {
   //because we only store activeEditorId, so we have just one source of truth
   const id = state.activeEditorId;
@@ -169,4 +193,12 @@ export const useEditorStore = create<EditorStore>()((set, get) => ({
     }),
 }));
 
-export const { setViewport } = useEditorStore.getState();
+export const {
+  initProject,
+  createEditor,
+  renameEditor,
+  closeEditor,
+  setActiveEditor,
+  setViewport,
+  setActiveTool,
+} = useEditorStore.getState();

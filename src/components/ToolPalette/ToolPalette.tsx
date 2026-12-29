@@ -6,7 +6,11 @@ import {
   Square,
 } from "lucide-react";
 
-import { selectActiveEditor, useEditorStore } from "../../store/editorStore";
+import {
+  selectActiveTool,
+  setActiveTool,
+  useEditorStore,
+} from "../../store/editorStore";
 
 import "./ToolPalette.css";
 
@@ -20,10 +24,9 @@ const tools = [
 ] as const;
 
 export default function ToolPalette() {
-  const activeEditor = useEditorStore(selectActiveEditor);
-  const setActiveTool = useEditorStore((state) => state.setActiveTool);
+  const activeTool = useEditorStore(selectActiveTool);
 
-  if (!activeEditor) return null;
+  if (activeTool === null) return null;
 
   return (
     <div className="tool-palette" role="toolbar" aria-label="Canvas tools">
@@ -31,10 +34,10 @@ export default function ToolPalette() {
         <button
           key={id}
           type="button"
-          className={`tool-palette-button${activeEditor.activeTool === id ? " active" : ""}${index === 2 ? " tool-palette-group-start" : ""}`}
+          className={`tool-palette-button${activeTool === id ? " active" : ""}${index === 2 ? " tool-palette-group-start" : ""}`}
           title={label}
           aria-label={label}
-          aria-pressed={activeEditor.activeTool === id}
+          aria-pressed={activeTool === id}
           onClick={() => setActiveTool(id)}
         >
           <Icon size={17} strokeWidth={1.8} aria-hidden="true" />

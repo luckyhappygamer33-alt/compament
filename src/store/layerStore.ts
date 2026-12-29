@@ -3,7 +3,11 @@ import { create } from "zustand";
 import { bufferRegistry } from "../components/CanvasArea/BufferRegistry";
 import type { Layer } from "../types/schema";
 import { uid } from "../utils/utils";
-import { selectActiveEditor, useEditorStore } from "./editorStore";
+import {
+  type EditorStore,
+  selectActiveEditor,
+  useEditorStore,
+} from "./editorStore";
 
 interface LayerStore {
   //state
@@ -18,6 +22,28 @@ interface LayerStore {
   toggleLayerVisibility: (id: string) => void;
   toggleLayerLock: (id: string) => void;
 }
+
+//selectors
+const EMPTY_LAYERS: Layer[] = [];
+
+export const selectActiveLayers = (state: EditorStore) =>
+  selectActiveEditor(state)?.layers ?? EMPTY_LAYERS;
+
+export const selectActiveLayerId = (state: EditorStore) =>
+  selectActiveEditor(state)?.activeLayerId ?? null;
+
+export const selectActiveLayer = (state: EditorStore): Layer | null => {
+  const editor = selectActiveEditor(state);
+
+  if (!editor) return null;
+
+  return (
+    editor.layers.find((layer) => layer.id === editor.activeLayerId) ?? null
+  );
+};
+
+export const selectActiveLayerName = (state: EditorStore) =>
+  selectActiveLayer(state)?.name ?? null;
 
 export function makeLayer(name: string): Layer {
   return {
@@ -300,3 +326,14 @@ export const useLayerStore = create<LayerStore>()(() => ({
       };
     }),
 }));
+
+export const {
+  addLayer,
+  moveLayer,
+  renameLayer,
+  deleteLayer,
+  mergeLayer,
+  setActiveLayer,
+  toggleLayerVisibility,
+  toggleLayerLock,
+} = useLayerStore.getState();
