@@ -7,6 +7,8 @@ import { EditorRenderer } from "./EditorRenderer";
 import type { ElementRenderer } from "./ElementRenderer";
 import { FPSRenderer } from "./FPSRender";
 import { OverlayRenderer } from "./OverlayRenderer";
+import { getRenderTarget } from "./RenderInvalidation";
+import type { RenderTarget } from "./RenderTypes";
 
 declare global {
   interface Window {
@@ -29,6 +31,9 @@ export class Renderer {
   private readonly removeInteractionListener: () => void;
   private readonly removeEditorStoreListener: () => void;
 
+  private editorDirty = false;
+  private overlayDirty = false;
+
   constructor(
     canvas: HTMLCanvasElement,
     overlayCanvas: HTMLCanvasElement,
@@ -44,23 +49,26 @@ export class Renderer {
 
     //subscriptions
     this.removeImageListener = elementRenderer.addChangeListener(() =>
-      this.requestFrame(),
+      this.requestFrame("editor"),
     );
     this.removeBufferListener = bufferRegistry.addChangeListener(() =>
-      this.requestFrame(),
+      this.requestFrame("editor"),
     );
     this.removeInteractionListener = overlayInteractionState.addChangeListener(
       () => {
-        this.requestFrame();
+        this.requestFrame("overlay");
       },
     );
     this.removeEditorStoreListener = useEditorStore.subscribe(
       (state, previousState) => {
-        const editor = selectActiveEditor(state);
-        const previousEditor = selectActiveEditor(previousState);
+        const target = getRenderTarget(
+          state,
+          previousState,
+          this.overlayInteractionState,
+        );
 
-        if (editor !== previousEditor) {
-          this.requestFrame();
+        if (target !== null) {
+          this.requestFrame(target);
         }
       },
     );
@@ -72,7 +80,7 @@ export class Renderer {
     this.overlayRenderer.resize(width, height);
   }
 
-  drawFrame() {
+  drawFrame(redrawEditor = true, redrawOverlay = true) {
     const state = useEditorStore.getState();
 
     const editor = selectActiveEditor(state);
@@ -84,29 +92,53 @@ export class Renderer {
 
     const selectedElementIds = selectActiveSelection(state);
 
-    this.editorRenderer.drawFrame(
-      layers,
-      activeLayerId,
-      artboardSize,
-      viewport,
-    );
+    if (redrawEditor) {
+      this.editorRenderer.drawFrame(
+        layers,
+        activeLayerId,
+        artboardSize,
+        viewport,
+      );
+    }
 
-    this.overlayRenderer.drawFrame(
-      layers,
-      viewport,
-      activeTool,
-      selectedElementIds,
-      this.overlayInteractionState,
-    );
+    if (redrawOverlay) {
+      this.overlayRenderer.drawFrame(
+        layers,
+        viewport,
+        activeTool,
+        selectedElementIds,
+        this.overlayInteractionState,
+      );
+    }
 
     this.fpsRenderer.recordFrame();
   }
 
-  requestFrame() {
-    if (this.disposed || this.rafId !== null) return; // already scheduled
+  requestFrame(target: RenderTarget = "both") {
+    if (this.disposed) return; // frame request cancelled
+
+    if (target === "editor" || target === "both") {
+      this.editorDirty = true;
+    }
+    if (target === "overlay" || target === "both") {
+      this.overlayDirty = true;
+    }
+
+    if (this.rafId !== null) return; //already requested
+
     this.rafId = requestAnimationFrame(() => {
       this.rafId = null;
-      this.drawFrame();
+
+      // Preserve the pending rendering requests.
+      const redrawEditor = this.editorDirty;
+      const redrawOverlay = this.overlayDirty;
+
+      // Reset flags for future rendering requests.
+      this.editorDirty = false;
+      this.overlayDirty = false;
+
+      // Process the preserved requests.
+      this.drawFrame(redrawEditor, redrawOverlay);
     });
   }
 
