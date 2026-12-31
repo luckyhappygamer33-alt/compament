@@ -45,6 +45,13 @@ export const selectActiveLayer = (state: EditorStore): Layer | null => {
 export const selectActiveLayerName = (state: EditorStore) =>
   selectActiveLayer(state)?.name ?? null;
 
+export const selectActiveLayerEditable = (state: EditorStore) => {
+  const layer = selectActiveLayer(state);
+
+  return Boolean(layer && layer.visible && !layer.locked);
+};
+
+////
 export function makeLayer(name: string): Layer {
   return {
     id: uid(),

@@ -3,6 +3,9 @@ import { create } from "zustand";
 import type { Element } from "../types/schema";
 import type { EditorStore } from "./editorStore";
 import { selectActiveEditor, useEditorStore } from "./editorStore";
+import { selectActiveLayer } from "./layerStore";
+
+type ElementListItem = Pick<Element, "id" | "type">;
 
 interface ElementStore {
   //state
@@ -43,6 +46,38 @@ export const selectActiveSelection = (state: EditorStore): string[] => {
 
   return editor.selectionsByLayerId[editor.activeLayerId] ?? EMPTY_SELECTION;
 };
+
+const EMPTY_ELEMENTS: readonly Element[] = [];
+
+let previousElements: readonly Element[] = EMPTY_ELEMENTS;
+let cachedElementList: readonly ElementListItem[] = [];
+
+export function selectElementsMetadataList(state: EditorStore) {
+  const elements = selectActiveLayer(state)?.elements ?? EMPTY_ELEMENTS;
+
+  if (elements === previousElements) {
+    return cachedElementList;
+  }
+
+  previousElements = elements;
+
+  const metadataUnchanged =
+    elements.length === cachedElementList.length &&
+    elements.every(
+      (element, index) =>
+        element.id === cachedElementList[index].id &&
+        element.type === cachedElementList[index].type,
+    );
+
+  if (metadataUnchanged) return cachedElementList;
+
+  cachedElementList = elements.map(({ id, type }) => ({
+    id,
+    type,
+  }));
+
+  return cachedElementList;
+}
 
 export const useElementStore = create<ElementStore>()(() => ({
   addElement: (layerId, element) =>

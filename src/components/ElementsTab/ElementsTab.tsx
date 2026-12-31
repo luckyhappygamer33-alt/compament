@@ -12,9 +12,13 @@ import {
   deleteElement,
   moveElement,
   selectActiveSelection,
+  selectElementsMetadataList,
   setSelectedElements,
 } from "../../store/elementStore";
-import { selectActiveLayer } from "../../store/layerStore";
+import {
+  selectActiveLayerEditable,
+  selectActiveLayerId,
+} from "../../store/layerStore";
 
 import { useSmoothWheelScroll } from "../../hooks/useSmoothWheelScroll";
 
@@ -35,14 +39,13 @@ const ELEMENT_NAMES = {
 };
 
 export default function ElementsTab() {
-  const activeLayer = useEditorStore(selectActiveLayer);
+  const elementsMetadataList = useEditorStore(selectElementsMetadataList);
   const selectedElementIds = useEditorStore(selectActiveSelection);
+  const activeLayerId = useEditorStore(selectActiveLayerId);
+  const editable = useEditorStore(selectActiveLayerEditable);
 
   // Derived data
-  const elements = activeLayer ? [...activeLayer.elements].reverse() : [];
-  const editable = Boolean(
-    activeLayer && activeLayer.visible && !activeLayer.locked,
-  );
+  const elements = [...elementsMetadataList].reverse();
   const selectedIds = new Set(selectedElementIds);
 
   const elementsScrollRef = useSmoothWheelScroll<HTMLDivElement>("y");
@@ -65,7 +68,7 @@ export default function ElementsTab() {
 
   return (
     <div className="panel-body" ref={elementsScrollRef}>
-      {activeLayer &&
+      {activeLayerId !== null &&
         elements.map((element, index) => {
           const Icon = ELEMENT_ICONS[element.type];
 
@@ -88,20 +91,19 @@ export default function ElementsTab() {
                   title: "Move up",
                   icon: ChevronUp,
                   disabled: index === 0,
-                  onClick: () => moveElement(activeLayer.id, element.id, "up"),
+                  onClick: () => moveElement(activeLayerId, element.id, "up"),
                 },
                 {
                   title: "Move down",
                   icon: ChevronDown,
                   disabled: index === elements.length - 1,
-                  onClick: () =>
-                    moveElement(activeLayer.id, element.id, "down"),
+                  onClick: () => moveElement(activeLayerId, element.id, "down"),
                 },
                 {
                   title: "Delete element",
                   icon: Trash2,
                   danger: true,
-                  onClick: () => deleteElement(activeLayer.id, element.id),
+                  onClick: () => deleteElement(activeLayerId, element.id),
                 },
               ]}
             />
