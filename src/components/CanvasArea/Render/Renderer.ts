@@ -1,5 +1,5 @@
 import { selectActiveEditor, useEditorStore } from "../../../store/editorStore";
-import { selectActiveSelection } from "../../../store/elementStore";
+import { selectSelectedElementIds } from "../../../store/elementStore";
 
 import { bufferRegistry } from "../BufferRegistry";
 import type { OverlayInteractionState } from "../OverlayInteractionState";
@@ -90,7 +90,7 @@ export class Renderer {
       editor;
     if (!artboardSize) return;
 
-    const selectedElementIds = selectActiveSelection(state);
+    const selectedElementIds = selectSelectedElementIds(state);
 
     if (redrawEditor) {
       this.editorRenderer.drawFrame(

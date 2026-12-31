@@ -40,7 +40,7 @@ interface ElementStore {
 //selectors
 const EMPTY_SELECTION: string[] = [];
 
-export const selectActiveSelection = (state: EditorStore): string[] => {
+export const selectSelectedElementIds = (state: EditorStore): string[] => {
   const editor = selectActiveEditor(state);
   if (!editor) return EMPTY_SELECTION;
 
@@ -55,9 +55,7 @@ let cachedElementList: readonly ElementListItem[] = [];
 export function selectElementsMetadataList(state: EditorStore) {
   const elements = selectActiveLayer(state)?.elements ?? EMPTY_ELEMENTS;
 
-  if (elements === previousElements) {
-    return cachedElementList;
-  }
+  if (elements === previousElements) return cachedElementList;
 
   previousElements = elements;
 
@@ -77,6 +75,46 @@ export function selectElementsMetadataList(state: EditorStore) {
   }));
 
   return cachedElementList;
+}
+
+////
+let previousSelectionElements = EMPTY_ELEMENTS;
+let previousSelectedIds: readonly string[] = EMPTY_SELECTION;
+let cachedSelectedElements = EMPTY_ELEMENTS;
+
+export function selectSelectedElements(state: EditorStore): readonly Element[] {
+  const elements = selectActiveLayer(state)?.elements ?? EMPTY_ELEMENTS;
+
+  const selectedIds = selectSelectedElementIds(state);
+
+  if (
+    elements === previousSelectionElements &&
+    selectedIds === previousSelectedIds
+  )
+    return cachedSelectedElements;
+
+  previousSelectionElements = elements;
+  previousSelectedIds = selectedIds;
+
+  if (selectedIds.length === 0) {
+    cachedSelectedElements = EMPTY_ELEMENTS;
+    return cachedSelectedElements;
+  }
+
+  const ids = new Set(selectedIds);
+  const selectedElements = elements.filter((element) => ids.has(element.id));
+
+  const selectionUnchanged =
+    selectedElements.length === cachedSelectedElements.length &&
+    selectedElements.every(
+      (element, index) => element === cachedSelectedElements[index],
+    );
+
+  if (selectionUnchanged) return cachedSelectedElements;
+
+  cachedSelectedElements = selectedElements;
+
+  return cachedSelectedElements;
 }
 
 export const useElementStore = create<ElementStore>()(() => ({

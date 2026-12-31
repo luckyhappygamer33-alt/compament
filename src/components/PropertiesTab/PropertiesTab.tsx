@@ -3,10 +3,11 @@ import { useEffect } from "react";
 import { useEditorStore } from "../../store/editorStore";
 import {
   deleteElements,
-  selectActiveSelection,
+  selectSelectedElementIds,
+  selectSelectedElements,
   updateElements,
 } from "../../store/elementStore";
-import { selectActiveLayer } from "../../store/layerStore";
+import { selectActiveLayer, selectActiveLayerId } from "../../store/layerStore";
 import {
   clearDrafts,
   useSelectionDraftStore,
@@ -70,16 +71,11 @@ function updatePropertyAtPath<T extends object>(
 }
 
 export default function PropertiesTab() {
-  const activeLayer = useEditorStore(selectActiveLayer);
-  const selectedElementIds = useEditorStore(selectActiveSelection);
+  const selectedElements = useEditorStore(selectSelectedElements);
+  const selectedElementIds = useEditorStore(selectSelectedElementIds);
+  const activeLayerId = useEditorStore(selectActiveLayerId);
 
   useSelectionDraftStore((state) => state.drafts);
-
-  //derived data
-  const selectedElements =
-    activeLayer?.elements.filter((element) =>
-      selectedElementIds.includes(element.id),
-    ) ?? [];
 
   const propertiesScrollRef = useSmoothWheelScroll<HTMLDivElement>("y");
 
@@ -93,7 +89,7 @@ export default function PropertiesTab() {
   }, [selectionKey, propertyKey]);
 
   function updateProperty(propertyPath: string[], newValue: unknown) {
-    if (!activeLayer || selectedElements.length === 0) return;
+    if (activeLayerId === null || selectedElements.length === 0) return;
 
     const changesById: Record<string, Partial<Element>> = {};
 
@@ -115,7 +111,7 @@ export default function PropertiesTab() {
         },
       };
     }
-    updateElements(activeLayer.id, changesById);
+    updateElements(activeLayerId, changesById);
   }
 
   const propertyContext = {
@@ -211,9 +207,11 @@ export default function PropertiesTab() {
                 type="button"
                 className="element-action-button"
                 onClick={() => {
-                  if (!activeLayer) return;
+                  const state = useEditorStore.getState();
+                  const layer = selectActiveLayer(state);
+                  if (!layer) return;
 
-                  bakeElements(activeLayer, selectedElementIds);
+                  bakeElements(layer, selectedElementIds);
                 }}
               >
                 Bake
@@ -222,10 +220,10 @@ export default function PropertiesTab() {
                 type="button"
                 className="element-action-button"
                 onClick={() => {
-                  if (!activeLayer) return;
+                  if (activeLayerId === null) return;
 
                   deleteElements(
-                    activeLayer.id,
+                    activeLayerId,
                     selectedElements.map((element) => element.id),
                   );
                 }}

@@ -2,7 +2,7 @@ import {
   type EditorStore,
   selectActiveEditor,
 } from "../../../store/editorStore";
-import { selectActiveSelection } from "../../../store/elementStore";
+import { selectSelectedElementIds } from "../../../store/elementStore";
 
 import type { Editor } from "../../../types/schema";
 import type { OverlayInteractionState } from "../OverlayInteractionState";
@@ -77,8 +77,8 @@ export function getRenderTarget(
   const redrawOverlay = shouldRedrawOverlay(
     editor,
     previousEditor,
-    selectActiveSelection(state),
-    selectActiveSelection(previousState),
+    selectSelectedElementIds(state),
+    selectSelectedElementIds(previousState),
     overlayInteractionState,
   );
 

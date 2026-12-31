@@ -11,8 +11,8 @@ import { useEditorStore } from "../../store/editorStore";
 import {
   deleteElement,
   moveElement,
-  selectActiveSelection,
   selectElementsMetadataList,
+  selectSelectedElementIds,
   setSelectedElements,
 } from "../../store/elementStore";
 import {
@@ -40,7 +40,7 @@ const ELEMENT_NAMES = {
 
 export default function ElementsTab() {
   const elementsMetadataList = useEditorStore(selectElementsMetadataList);
-  const selectedElementIds = useEditorStore(selectActiveSelection);
+  const selectedElementIds = useEditorStore(selectSelectedElementIds);
   const activeLayerId = useEditorStore(selectActiveLayerId);
   const editable = useEditorStore(selectActiveLayerEditable);
 
