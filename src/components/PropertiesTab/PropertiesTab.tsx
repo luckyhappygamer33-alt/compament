@@ -8,10 +8,7 @@ import {
   updateElements,
 } from "../../store/elementStore";
 import { selectActiveLayer, selectActiveLayerId } from "../../store/layerStore";
-import {
-  clearDrafts,
-  useSelectionDraftStore,
-} from "../../store/selectionDraftStore";
+import { clearDrafts } from "../../store/selectionDraftStore";
 
 import { useSmoothWheelScroll } from "../../hooks/useSmoothWheelScroll";
 
@@ -70,12 +67,41 @@ function updatePropertyAtPath<T extends object>(
   };
 }
 
+function updateProperty(propertyPath: string[], newValue: unknown) {
+  const state = useEditorStore.getState();
+  const activeLayerId = selectActiveLayerId(state);
+  const selectedElements = selectSelectedElements(state);
+
+  if (activeLayerId === null || selectedElements.length === 0) return;
+
+  const changesById: Record<string, Partial<Element>> = {};
+
+  for (const element of selectedElements) {
+    const updatedElement = updatePropertyAtPath(
+      element,
+      propertyPath,
+      newValue,
+    );
+
+    const widthDifference = updatedElement.size.width - element.size.width;
+    const heightDifference = updatedElement.size.height - element.size.height;
+
+    changesById[element.id] = {
+      ...updatedElement,
+      position: {
+        x: updatedElement.position.x - widthDifference / 2,
+        y: updatedElement.position.y - heightDifference / 2,
+      },
+    };
+  }
+
+  updateElements(activeLayerId, changesById);
+}
+
 export default function PropertiesTab() {
   const selectedElements = useEditorStore(selectSelectedElements);
   const selectedElementIds = useEditorStore(selectSelectedElementIds);
   const activeLayerId = useEditorStore(selectActiveLayerId);
-
-  useSelectionDraftStore((state) => state.drafts);
 
   const propertiesScrollRef = useSmoothWheelScroll<HTMLDivElement>("y");
 
@@ -87,32 +113,6 @@ export default function PropertiesTab() {
   useEffect(() => {
     clearDrafts();
   }, [selectionKey, propertyKey]);
-
-  function updateProperty(propertyPath: string[], newValue: unknown) {
-    if (activeLayerId === null || selectedElements.length === 0) return;
-
-    const changesById: Record<string, Partial<Element>> = {};
-
-    for (const element of selectedElements) {
-      const updatedElement = updatePropertyAtPath(
-        element,
-        propertyPath,
-        newValue,
-      );
-
-      const widthDifference = updatedElement.size.width - element.size.width;
-      const heightDifference = updatedElement.size.height - element.size.height;
-
-      changesById[element.id] = {
-        ...updatedElement,
-        position: {
-          x: updatedElement.position.x - widthDifference / 2,
-          y: updatedElement.position.y - heightDifference / 2,
-        },
-      };
-    }
-    updateElements(activeLayerId, changesById);
-  }
 
   const propertyContext = {
     selectedElementIds,

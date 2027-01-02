@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 import PropertySection from "../PropertySection/PropertySection";
 import {
   getPropertyValueType,
@@ -18,7 +20,7 @@ interface PropertyProps {
   onUpdate: (propertyPath: string[], newValue: unknown) => void;
 }
 
-export function Property({
+function PropertyBase({
   node,
   propertyPath,
   selectedElementIds,
@@ -84,3 +86,16 @@ export function Property({
     </PropertySection>
   );
 }
+
+export const Property = memo(PropertyBase, (previous, current) => {
+  return (
+    previous.node === current.node &&
+    previous.selectedElementIds === current.selectedElementIds &&
+    previous.selectedElementsCount === current.selectedElementsCount &&
+    previous.onUpdate === current.onUpdate &&
+    previous.propertyPath.length === current.propertyPath.length &&
+    previous.propertyPath.every(
+      (key, index) => key === current.propertyPath[index],
+    )
+  );
+});

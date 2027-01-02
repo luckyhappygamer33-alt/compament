@@ -1,7 +1,7 @@
 import {
   deleteDrafts,
-  getDraft,
   setDrafts,
+  useSelectionDraftStore,
 } from "../../../store/selectionDraftStore";
 
 import type { PropertyState } from "../SelectionProperties";
@@ -100,7 +100,10 @@ export function PropertyInput({
   const commitedValue =
     propertyState.state === "same" ? String(propertyState.value) : "";
 
-  const selectionDraft = getDraft(inputKeys[0]!);
+  const draftKey = inputKeys[0];
+  const selectionDraft = useSelectionDraftStore((state) =>
+    draftKey === undefined ? undefined : state.drafts.get(draftKey),
+  );
   const value = selectionDraft ?? commitedValue;
   const placeholder = propertyState.state === "mixed" ? "--" : undefined;
   const disabled = propertyState.state === "not-common";

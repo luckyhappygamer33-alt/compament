@@ -109,7 +109,7 @@ let cahcedSelectionProperties: PropertyBranch = {};
 function collectSelectionProperties(
   elements: readonly Element[],
 ): PropertyBranch {
-  if (elements === previousElements) return collectPropertiesLevel(elements);
+  if (elements === previousElements) return cahcedSelectionProperties;
 
   cahcedSelectionProperties = collectPropertiesLevel(
     elements,
